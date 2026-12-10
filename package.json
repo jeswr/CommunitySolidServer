@@ -124,6 +124,7 @@
     "n3": "^1.17.1",
     "nodemailer": "^10.0.9",
     "oidc-provider": "^8.4.0",
+    "prom-client": "^15.1.3",
     "proper-lockfile": "^4.1.2",
     "pump": "^3.0.0",
     "punycode": "^2.3.0",
