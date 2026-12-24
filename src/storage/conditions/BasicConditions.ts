@@ -47,7 +47,9 @@ export class BasicConditions implements Conditions {
     if (this.matchesETag && !this.matchesETag.includes('*') && !this.matchesETag.some(eTagMatches)) {
       return false;
     }
-    if (this.notMatchesETag?.some(eTagMatches)) {
+    // RFC9110, 13.1.2: If-None-Match uses weak comparison, so a `W/` prefix has to be ignored.
+    // Proxies add this prefix when they compress a response.
+    if (this.notMatchesETag?.some((tag): boolean => eTagMatches(tag.replace(/^W\//u, '')))) {
       return false;
     }
 
