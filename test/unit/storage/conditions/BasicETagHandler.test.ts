@@ -48,6 +48,23 @@ describe('A BasicETagHandler', (): void => {
     expect(handler.matchesETag(metadata, eTag, false)).toBe(true);
   });
 
+  it.each([ 'application/n-quads', 'application/n-triples', 'application/x-fake-type' ])(
+    'can validate ETags for content types with a hyphen such as %s.',
+    async(type): Promise<void> => {
+      metadata.contentType = type;
+      const generated = handler.getETag(metadata)!;
+      expect(handler.matchesETag(metadata, generated, true)).toBe(true);
+      expect(handler.matchesETag(metadata, generated, false)).toBe(true);
+      // Still compares the full content type
+      expect(handler.matchesETag(metadata, `"${now.getTime()}-${type.split('-')[0]}"`, true)).toBe(false);
+    },
+  );
+
+  it('only requires a content type in the ETag when comparing on representation level.', async(): Promise<void> => {
+    expect(handler.matchesETag(metadata, `"${now.getTime()}"`, true)).toBe(false);
+    expect(handler.matchesETag(metadata, `"${now.getTime()}"`, false)).toBe(true);
+  });
+
   it('can verify if 2 ETags reference the same resource state.', async(): Promise<void> => {
     expect(handler.sameResourceState(eTag, eTag)).toBe(true);
     expect(handler.sameResourceState(eTag, `"${now.getTime()}-text/plain"`)).toBe(true);
