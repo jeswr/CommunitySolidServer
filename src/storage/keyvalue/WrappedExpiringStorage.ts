@@ -22,10 +22,15 @@ export class WrappedExpiringStorage<TKey, TValue> implements ExpiringStorage<TKe
   /**
    * @param source - KeyValueStorage to actually store the data.
    * @param timeout - How often the expired data needs to be checked in minutes.
-   * @param batchSize - How many expired entries are deleted simultaneously.
    * @param jitter - Maximum fraction of the timeout that is randomly added to the interval. `0` disables jitter.
+   * @param batchSize - How many expired entries are deleted simultaneously.
    */
-  public constructor(source: KeyValueStorage<TKey, Expires<TValue>>, timeout = 60, batchSize = 32, jitter = 0.15) {
+  public constructor(
+    source: KeyValueStorage<TKey, Expires<TValue>>,
+    timeout = 60,
+    jitter = 0.15,
+    batchSize = 32,
+  ) {
     if (!Number.isSafeInteger(batchSize) || batchSize < 1) {
       throw new InternalServerError('The batch size needs to be a positive integer.');
     }

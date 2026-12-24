@@ -140,7 +140,7 @@ describe('A WrappedExpiringStorage', (): void => {
     });
 
     it('schedules the sweep on the configured timeout when jitter is disabled.', (): void => {
-      storage = new WrappedExpiringStorage(source, 1, 32, 0);
+      storage = new WrappedExpiringStorage(source, 1, 0);
       expect(mockInterval).toHaveBeenCalledTimes(1);
       expect(mockInterval.mock.calls[0]).toHaveLength(2);
       expect(mockInterval.mock.calls[0][1]).toBe(60 * 1000);
@@ -148,26 +148,26 @@ describe('A WrappedExpiringStorage', (): void => {
 
     it('adds a jitter fraction to the scheduled sweep interval.', (): void => {
       // Math.random is 0.5 and jitter is 0.2, so floor(0.5 * 60000 * 0.2) = 6000 is added.
-      storage = new WrappedExpiringStorage(source, 1, 32, 0.2);
+      storage = new WrappedExpiringStorage(source, 1, 0.2);
       expect(mockInterval).toHaveBeenCalledTimes(1);
       expect(mockInterval.mock.calls[0][1]).toBe(60 * 1000 + 6000);
     });
 
     it('ignores negative and invalid jitter values.', (): void => {
-      storage = new WrappedExpiringStorage(source, 1, 32, -1);
-      storage = new WrappedExpiringStorage(source, 1, 32, Number.NaN);
+      storage = new WrappedExpiringStorage(source, 1, -1);
+      storage = new WrappedExpiringStorage(source, 1, Number.NaN);
       expect(mockInterval).toHaveBeenCalledTimes(2);
       expect(mockInterval.mock.calls[0][1]).toBe(60 * 1000);
       expect(mockInterval.mock.calls[1][1]).toBe(60 * 1000);
     });
 
     it('unrefs the timer so it does not keep the event loop alive.', (): void => {
-      storage = new WrappedExpiringStorage(source, 1, 32, 0);
+      storage = new WrappedExpiringStorage(source, 1, 0);
       expect(mockTimer.unref).toHaveBeenCalledTimes(1);
     });
 
     it('removes expired entries when the scheduled sweep fires.', async(): Promise<void> => {
-      storage = new WrappedExpiringStorage(source, 1, 32, 0);
+      storage = new WrappedExpiringStorage(source, 1, 0);
       const data = [
         [ 'key1', createExpires('data1', tomorrow) ],
         [ 'key2', createExpires('data2', yesterday) ],
@@ -188,7 +188,7 @@ describe('A WrappedExpiringStorage', (): void => {
   it('deletes expired entries in batches.', async(): Promise<void> => {
     const mockInterval = jest.spyOn(globalThis, 'setInterval');
     mockInterval.mockImplementationOnce(jest.fn().mockReturnValueOnce({ unref: jest.fn() }));
-    storage = new WrappedExpiringStorage(source, 1, 2);
+    storage = new WrappedExpiringStorage(source, 1, 0, 2);
     source.entries.mockImplementationOnce(function* (): any {
       yield [ 'key1', createExpires('data1', yesterday) ];
       yield [ 'key2', createExpires('data2', yesterday) ];
@@ -215,7 +215,7 @@ describe('A WrappedExpiringStorage', (): void => {
   });
 
   it.each([ 0, 1.5, Number.NaN ])('errors if the batch size is %d.', (batchSize): void => {
-    expect((): unknown => new WrappedExpiringStorage(source, 1, batchSize))
+    expect((): unknown => new WrappedExpiringStorage(source, 1, 0, batchSize))
       .toThrow('The batch size needs to be a positive integer.');
   });
 });

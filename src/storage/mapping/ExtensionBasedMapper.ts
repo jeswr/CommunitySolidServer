@@ -66,10 +66,8 @@ export class ExtensionBasedMapper extends BaseFileIdentifierMapper {
     if (!contentType) {
       // Metadata files are always stored without an additional extension,
       // so only other documents need to be looked up in their folder.
-      const [ , folder, documentName ] = /^(.*\/)([^/]*)$/u.exec(filePath)!;
-      const fileName = this.isMetadataPath(filePath) ? undefined : await this.findFile(folder, documentName);
-      if (fileName) {
-        filePath = joinFilePath(folder, fileName);
+      if (!this.isMetadataPath(filePath)) {
+        filePath = await this.findExistingFile(filePath);
       }
       contentType = await this.getContentTypeFromPath(filePath);
     // If the extension of the identifier matches a different content-type than the one that is given,
@@ -85,6 +83,16 @@ export class ExtensionBasedMapper extends BaseFileIdentifierMapper {
       filePath += `$.${extension}`;
     }
     return super.mapUrlToDocumentPath(identifier, filePath, contentType);
+  }
+
+  /**
+   * Finds the file corresponding to the given path, which might have an additional extension starting with $.
+   * Returns the input path if no such file exists.
+   */
+  protected async findExistingFile(filePath: string): Promise<string> {
+    const [ , folder, documentName ] = /^(.*\/)([^/]*)$/u.exec(filePath)!;
+    const fileName = await this.findFile(folder, documentName);
+    return fileName ? joinFilePath(folder, fileName) : filePath;
   }
 
   private async findFile(folder: string, documentName: string): Promise<string | undefined> {
