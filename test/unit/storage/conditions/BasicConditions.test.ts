@@ -70,6 +70,14 @@ describe('A BasicConditions', (): void => {
     expect(eTagHandler.matchesETag).toHaveBeenLastCalledWith(metadata, eTag, false);
   });
 
+  it('ignores the weak prefix of notMatchesETag, but not of matchesETag.', async(): Promise<void> => {
+    expect(new BasicConditions(eTagHandler, { notMatchesETag: [ `W/${eTag}` ]}).matchesMetadata(metadata)).toBe(false);
+    expect(eTagHandler.matchesETag).toHaveBeenLastCalledWith(metadata, eTag, false);
+
+    new BasicConditions(eTagHandler, { matchesETag: [ `W/${eTag}` ]}).matchesMetadata(metadata);
+    expect(eTagHandler.matchesETag).toHaveBeenLastCalledWith(metadata, `W/${eTag}`, false);
+  });
+
   it('requires lastModified to be after modifiedSince.', async(): Promise<void> => {
     const conditions = new BasicConditions(eTagHandler, { modifiedSince: now });
     metadata.set(DC.terms.modified, yesterday.toISOString());
