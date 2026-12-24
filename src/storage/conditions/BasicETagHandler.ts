@@ -25,7 +25,11 @@ export class BasicETagHandler implements ETagHandler {
     const { contentType } = metadata;
 
     // Slicing of the double quotes
-    const [ eTagTimestamp, eTagContentType ] = eTag.slice(1, -1).split('-');
+    const value = eTag.slice(1, -1);
+    // Only the first `-` is a separator: content types can also contain one, e.g., `application/n-quads`
+    const separator = value.indexOf('-');
+    const eTagTimestamp = separator < 0 ? value : value.slice(0, separator);
+    const eTagContentType = separator < 0 ? undefined : value.slice(separator + 1);
 
     return eTagTimestamp === `${date.getTime()}` && (!strict || eTagContentType === contentType);
   }
