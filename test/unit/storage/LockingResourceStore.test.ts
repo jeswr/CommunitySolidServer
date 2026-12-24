@@ -1,5 +1,4 @@
 import { EventEmitter } from 'node:events';
-import { DataFactory, StreamWriter } from 'n3';
 import { Algebra } from 'sparqlalgebrajs';
 import type { AuxiliaryIdentifierStrategy } from '../../../src/http/auxiliary/AuxiliaryIdentifierStrategy';
 import { BasicRepresentation } from '../../../src/http/representation/BasicRepresentation';
@@ -168,7 +167,7 @@ describe('A LockingResourceStore', (): void => {
     const expiringPatch = jest.mocked(source.modifyResource).mock.calls[0][1] as N3Patch;
     expect(source.modifyResource).toHaveBeenLastCalledWith(subjectId, expiringPatch, undefined);
     expect(expiringPatch).not.toBe(patch);
-    expect(expiringPatch.data).not.toBe(patch.data);
+    expect(expiringPatch.data).toBe(patch.data);
     expect(expiringPatch.deletes).toBe(patch.deletes);
     expect(expiringPatch.inserts).toBe(patch.inserts);
     expect(expiringPatch.conditions).toBe(patch.conditions);
@@ -204,10 +203,10 @@ describe('A LockingResourceStore', (): void => {
     const expiringRepresentation = jest.mocked(source.setRepresentation).mock.calls[0][1];
     expect(source.setRepresentation).toHaveBeenLastCalledWith(subjectId, expiringRepresentation, undefined);
     expect(expiringRepresentation).not.toBe(data);
-    expect(expiringRepresentation.data).not.toBe(data.data);
+    expect(expiringRepresentation.data).toBe(data.data);
     expect(maintainLock).toHaveBeenCalledTimes(2);
 
-    // The original stream is not adapted
+    // The stream is restored once the lock is released
     expect(data.data.read).toBe(originalRead);
     data.data.read();
     expect(maintainLock).toHaveBeenCalledTimes(2);
@@ -251,7 +250,7 @@ describe('A LockingResourceStore', (): void => {
 
     await store.modifyResource(subjectId, patch);
     const expiringPatch = jest.mocked(source.modifyResource).mock.calls[0][1] as SparqlUpdatePatch;
-    expect(expiringPatch.data).not.toBe(patch.data);
+    expect(expiringPatch.data).toBe(patch.data);
     expect(expiringPatch.algebra).toBe(patch.algebra);
   });
 
@@ -333,42 +332,29 @@ describe('A LockingResourceStore', (): void => {
     expect(order).toEqual([ 'lock read', 'getRepresentation', 'end', 'unlock read' ]);
   });
 
-  it('streams asynchronously arriving N3 data while maintaining the read lock.', async(): Promise<void> => {
-    const writer = new StreamWriter({ format: 'N-Triples' });
-    jest.spyOn(source, 'getRepresentation').mockResolvedValueOnce(
-      new BasicRepresentation(writer, subjectId, 'application/n-triples'),
-    );
+  it('resets the read lock expiration when the data is read through an async iterator.', async(): Promise<void> => {
     const maintainLock = jest.fn();
-    let released = false;
     locker.withReadLock.mockImplementationOnce((async <T>(
       identifier: ResourceIdentifier,
       whileLocked: (maintain: () => void) => PromiseOrValue<T>,
-    ): Promise<T> => {
-      try {
-        return await whileLocked(maintainLock);
-      } finally {
-        released = true;
-      }
-    }) satisfies ReadWriteLocker['withReadLock'] as any);
+    ): Promise<T> => whileLocked(maintainLock)) satisfies ReadWriteLocker['withReadLock'] as any);
+    const stream = guardedStreamFrom([ 1, 2, 3 ]);
+    // eslint-disable-next-line jest/unbound-method
+    const originalRead = stream.read;
+    jest.spyOn(source, 'getRepresentation').mockResolvedValueOnce({ data: stream } as Representation);
 
     const representation = await store.getRepresentation(subjectId, {});
-    setImmediate((): void => {
-      writer.end(DataFactory.quad(
-        DataFactory.namedNode('http://example.com/s'),
-        DataFactory.namedNode('http://example.com/p'),
-        DataFactory.namedNode('http://example.com/o'),
-      ));
-    });
+    expect(representation.data).toBe(stream);
     const chunks: unknown[] = [];
     for await (const chunk of representation.data) {
-      expect(released).toBe(false);
       chunks.push(chunk);
     }
-    await flushPromises();
-
-    expect(chunks.join('')).toBe('<http://example.com/s> <http://example.com/p> <http://example.com/o> .\n');
+    expect(chunks).toEqual([ 1, 2, 3 ]);
     expect(maintainLock).toHaveBeenCalledWith();
-    expect(released).toBe(true);
+
+    // The stream is restored once the lock is released
+    await flushPromises();
+    expect(stream.read).toBe(originalRead);
   });
 
   it('acquires the lock on the subject resource when reading an auxiliary resource.', async(): Promise<void> => {
@@ -476,6 +462,27 @@ describe('A LockingResourceStore', (): void => {
     expect(locker.withReadLock.mock.calls[0][0]).toEqual(subjectId);
     expect(source.getRepresentation).toHaveBeenCalledTimes(1);
     expect(order).toEqual([ 'lock read', 'useless get', 'timeout', 'unlock read' ]);
+  });
+
+  it('destroys the data of a representation that is only returned after a timeout.', async(): Promise<void> => {
+    let resolveRepresentation: (representation: Representation) => void;
+    jest.spyOn(source, 'getRepresentation').mockImplementation(async(): Promise<any> => {
+      order.push('slow get');
+      return new Promise((resolve): void => {
+        resolveRepresentation = resolve;
+      });
+    });
+
+    const prom = store.getRepresentation(subjectId, {});
+
+    timeoutTrigger.emit('timeout');
+
+    await expect(prom).rejects.toThrow('timeout');
+    const lateData = guardedStreamFrom([ 1, 2, 3 ]);
+    resolveRepresentation!({ data: lateData } as Representation);
+    await flushPromises();
+    expect(lateData.destroyed).toBe(true);
+    expect(order).toEqual([ 'lock read', 'slow get', 'timeout', 'unlock read' ]);
   });
 
   it('hasResource should only acquire and release the read lock.', async(): Promise<void> => {
