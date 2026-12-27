@@ -1,6 +1,6 @@
 # LWS conformance: 98 of 291 passed
 
-PR 126 before the update. Server `ed404e97f`, Touchstone `3fe0f29c6`, 2026-12-27T22:30Z.
+December drafts, first pass. Server `ed404e97f`, Touchstone `3fe0f29c6`, 2026-12-27T22:42Z.
 
 - Passed: 98
 - Failed: 48

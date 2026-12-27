@@ -1,8 +1,8 @@
 {
- "finished": "2026-12-27T22:30Z",
+ "finished": "2026-12-27T22:42Z",
  "css": "ed404e97f5177d94f683f76b658b6e9492737f97",
  "touchstone": "3fe0f29c6fbc3471ea25cde81eda24e96a708548",
- "label": "PR 126 before the update",
+ "label": "December drafts, first pass",
  "counts": {
   "tests": 291,
   "passed": 98,
@@ -18,413 +18,413 @@
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/discovery#discovery-storage-description - failed [MUST] (846 ms)\n  step 'The storage URI serves a controlled identifier document describing the storage':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
+   "detail": "core/discovery#discovery-storage-description - failed [MUST] (1504 ms)\n  step 'The storage URI serves a controlled identifier document describing the storage':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
   },
   {
    "id": "core/discovery#discovery-storage-description-default-media-type",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/discovery#discovery-storage-description-default-media-type - failed [MUST] (1430 ms)\n  step 'Without content negotiation the storage URI answers application/cid':\n    FAILED Content-Type\n      expected: application/cid\n      actual:   application/lws+cid\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 200\n    response body: {\"@context\":[\"https://www.w3.org/ns/cid/v1\",\"https://www.w3.org/ns/lws/v1\"],\"id\":\"http://router:8080/targets/css/touchstone/\",\"type\":\"Storage\",\"service\":[{\"type\":\"StorageRoot\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/\"},{\"type\":\"AccessRequestService\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/.lws/requests/\",\"conformsTo\":[\"https://www.w3.org/ns/lws#AccessProfile\"]},{\"type\":\"AccessGrantService\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/.lws/grants/\",\"conformsTo\":[\"https://www.w3.org/ns/lws#AccessProfile\"]},{\"type\":\"NotificationService\",\"serviceEndpoint\":\"http://router:8080/targets/css/.notifications/lws/\",\"subscriptionType\":[\"WebhookSubscription\"]}],\"verificationMethod\":[{\"id\":\"http://router:8080/targets/css/touchstone/#lws-notification-key\",\"type\":\"JsonWebKey\",\"controller\":\"http://router:8080/targets/css/touchstone/\",\"publicKeyJwk\":{\"kty\":\"EC\",\"x\":\"le7RiKuEnDNfmPE-XBT6Pf-qmYOEtIjn0z4FQPLFozE\",\"y\":\"BAXX5it7ozeXE7w7F5Cd0smoYDVliAhAQMSY7nCr3DQ\",\"crv\":\"P-256\",\"alg\":\"ES256\"}}],\"authentication\":[\"http://router:8080/targets/css/touchstone/#lws-notification-key\"]}"
+   "detail": "core/discovery#discovery-storage-description-default-media-type - failed [MUST] (1623 ms)\n  step 'Without content negotiation the storage URI answers application/cid':\n    FAILED Content-Type\n      expected: application/cid\n      actual:   application/lws+cid\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 200\n    response body: {\"@context\":[\"https://www.w3.org/ns/cid/v1\",\"https://www.w3.org/ns/lws/v1\"],\"id\":\"http://router:8080/targets/css/touchstone/\",\"type\":\"Storage\",\"service\":[{\"type\":\"StorageRoot\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/\"},{\"type\":\"AccessRequestService\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/.lws/requests/\",\"conformsTo\":[\"https://www.w3.org/ns/lws#AccessProfile\"]},{\"type\":\"AccessGrantService\",\"serviceEndpoint\":\"http://router:8080/targets/css/touchstone/.lws/grants/\",\"conformsTo\":[\"https://www.w3.org/ns/lws#AccessProfile\"]},{\"type\":\"NotificationService\",\"serviceEndpoint\":\"http://router:8080/targets/css/.notifications/lws/\",\"subscriptionType\":[\"WebhookSubscription\"]}],\"verificationMethod\":[{\"id\":\"http://router:8080/targets/css/touchstone/#lws-notification-key\",\"type\":\"JsonWebKey\",\"controller\":\"http://router:8080/targets/css/touchstone/\",\"publicKeyJwk\":{\"kty\":\"EC\",\"x\":\"s4REJWkVRJ0BlA0YG2aSQ_OcCzKa0-yT687COKjhtyE\",\"y\":\"AFUM4wkbRyKrRPFobgIbdCSieBpla_0y6LQM40NjIfE\",\"crv\":\"P-256\",\"alg\":\"ES256\"}}],\"authentication\":[\"http://router:8080/targets/css/touchstone/#lws-notification-key\"]}"
   },
   {
    "id": "core/discovery#discovery-storage-root-is-container",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "step 'alice may read the storage root (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "core/discovery#discovery-storage-root-is-container - cantTell [MUST] (1188 ms)\n  cantTell: step 'alice may read the storage root (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'alice may read the storage root (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "core/discovery#discovery-storage-root-is-container - cantTell [MUST] (1485 ms)\n  cantTell: step 'alice may read the storage root (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'alice may read the storage root (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "core/discovery#discovery-storage-description-ids-are-uris",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/discovery#discovery-storage-description-ids-are-uris - failed [MUST] (1185 ms)\n  step 'Optional service and capability ids in the storage description are URIs':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
+   "detail": "core/discovery#discovery-storage-description-ids-are-uris - failed [MUST] (1495 ms)\n  step 'Optional service and capability ids in the storage description are URIs':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
   },
   {
    "id": "core/discovery#discovery-storage-root-conforms-to",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/discovery#discovery-storage-root-conforms-to - failed [MUST] (1386 ms)\n  step 'The StorageRoot service names the core specification in its conformsTo':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
+   "detail": "core/discovery#discovery-storage-root-conforms-to - failed [MUST] (1481 ms)\n  step 'The StorageRoot service names the core specification in its conformsTo':\n    FAILED status code\n      expected: 200\n      actual:   501\n    exchange: GET http://router:8080/targets/css/touchstone/ -> 501\n    response body: {\"type\":\"urn:solid-server:error:H501\",\"title\":\"Not Implemented\",\"status\":501,\"detail\":\"No conversion path could be made from internal/quads to application/cid:1,internal/*:0.\"}"
   },
   {
    "id": "core/containers#getContainer-containmentIntegrity",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/containers#getContainer-containmentIntegrity - failed [MUST] (2227 ms)\n  step 'the listing now holds exactly that resource, described':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/type\",\"hasValue\":\"DataResource\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/getContainer-containmentIntegrity/eb308277-cd9a-4b13-a204-c94d14f8bb19\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":43,\"modified\":\"2026-12-27T22:29:39.713Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/getContainer-containmentIntegrity/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/getContainer-containmentIntegrity/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/getContainer-containmentIntegrity/eb308277-cd9a-4b13-a204-c94d14f8bb19\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":43,\"modified\":\"2026-12-27T22:29:39.713Z\"}]}"
+   "detail": "core/containers#getContainer-containmentIntegrity - failed [MUST] (1748 ms)\n  step 'the listing now holds exactly that resource, described':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/type\",\"hasValue\":\"DataResource\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/getContainer-containmentIntegrity/d432c585-5901-40c8-8592-7cf8f3a7145f\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":43,\"modified\":\"2026-12-27T22:42:18.295Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/getContainer-containmentIntegrity/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/getContainer-containmentIntegrity/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/getContainer-containmentIntegrity/d432c585-5901-40c8-8592-7cf8f3a7145f\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":43,\"modified\":\"2026-12-27T22:42:18.295Z\"}]}"
   },
   {
    "id": "core/containers#contained-resource-format",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/containers#contained-resource-format - failed [MUST] (1398 ms)\n  step 'the listing describes a representation of the member in that media type':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"jsonType\":\"array\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/csv\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format/67d84be6-b007-4836-a2c8-72956d94e4d7\",\"type\":\"DataResource\",\"format\":\"text/csv\",\"size\":8,\"modified\":\"2026-12-27T22:29:40.258Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format/67d84be6-b007-4836-a2c8-72956d94e4d7\",\"type\":\"DataResource\",\"format\":\"text/csv\",\"size\":8,\"modified\":\"2026-12-27T22:29:40.258Z\"}]}"
+   "detail": "core/containers#contained-resource-format - failed [MUST] (1205 ms)\n  step 'the listing describes a representation of the member in that media type':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"jsonType\":\"array\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/csv\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format/0a230efa-e295-4128-8710-0a25330677e9\",\"type\":\"DataResource\",\"format\":\"text/csv\",\"size\":8,\"modified\":\"2026-12-27T22:42:19.176Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format/0a230efa-e295-4128-8710-0a25330677e9\",\"type\":\"DataResource\",\"format\":\"text/csv\",\"size\":8,\"modified\":\"2026-12-27T22:42:19.176Z\"}]}"
   },
   {
    "id": "core/containers#contained-resource-format-after-replace",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/containers#contained-resource-format-after-replace - failed [MUST] (1500 ms)\n  step 'the listing describes a text/plain representation of it':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format-after-replace/56b02b18-5b75-46e9-98e8-294f9a358c8d\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":14,\"modified\":\"2026-12-27T22:29:40.567Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format-after-replace/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format-after-replace/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-format-after-replace/56b02b18-5b75-46e9-98e8-294f9a358c8d\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":14,\"modified\":\"2026-12-27T22:29:40.567Z\"}]}"
+   "detail": "core/containers#contained-resource-format-after-replace - failed [MUST] (1321 ms)\n  step 'the listing describes a text/plain representation of it':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"}]}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format-after-replace/8cfb485d-6153-4555-bb24-158883e15d04\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":14,\"modified\":\"2026-12-27T22:42:19.434Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format-after-replace/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format-after-replace/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-format-after-replace/8cfb485d-6153-4555-bb24-158883e15d04\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":14,\"modified\":\"2026-12-27T22:42:19.434Z\"}]}"
   },
   {
    "id": "core/containers#contained-resource-size-modified",
    "level": "SHOULD",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/containers#contained-resource-size-modified - failed [SHOULD] (1197 ms)\n  step 'the member's text/plain representation reports size 10, and the member an ISO 8601 modified time':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"},{\"pointer\":\"/size\",\"equals\":10}]},{\"pointer\":\"/modified\",\"matches\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}(:\\\\d{2}(\\\\.\\\\d+)?)?(Z|[+-]\\\\d{2}:\\\\d{2})$\"}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-size-modified/a67d600f-29be-4511-904f-1aa7ff81de4b\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":10,\"modified\":\"2026-12-27T22:29:40.258Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-size-modified/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-size-modified/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/contained-resource-size-modified/a67d600f-29be-4511-904f-1aa7ff81de4b\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":10,\"modified\":\"2026-12-27T22:29:40.258Z\"}]}"
+   "detail": "core/containers#contained-resource-size-modified - failed [SHOULD] (1313 ms)\n  step 'the member's text/plain representation reports size 10, and the member an ISO 8601 modified time':\n    FAILED json /items some\n      expected: some element satisfies [{\"pointer\":\"/id\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/representations\",\"some\":[{\"pointer\":\"/format\",\"matches\":\"^text/plain\"},{\"pointer\":\"/size\",\"equals\":10}]},{\"pointer\":\"/modified\",\"matches\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}(:\\\\d{2}(\\\\.\\\\d+)?)?(Z|[+-]\\\\d{2}:\\\\d{2})$\"}]\n      actual:   [{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-size-modified/8bdbb185-4534-4c99-ba4b-a9886e8944a0\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":10,\"modified\":\"2026-12-27T22:42:19.437Z\"}]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-size-modified/ -> 200\n    response body: {\"@context\":\"https://www.w3.org/ns/lws/v1\",\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-size-modified/\",\"type\":\"Container\",\"totalItems\":1,\"items\":[{\"id\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/contained-resource-size-modified/8bdbb185-4534-4c99-ba4b-a9886e8944a0\",\"type\":\"DataResource\",\"format\":\"text/plain\",\"size\":10,\"modified\":\"2026-12-27T22:42:19.437Z\"}]}"
   },
   {
    "id": "core/containers#delete-container-recursive-needs-every-member",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "core/containers#delete-container-recursive-needs-every-member - cantTell [MUST] (1538 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "core/containers#delete-container-recursive-needs-every-member - cantTell [MUST] (1850 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "core/containers#container-lws-profile-turtle",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/containers#container-lws-profile-turtle - failed [MUST] (2082 ms)\n  step 'its Content-Type names the profile, and its RDF is that of the JSON-LD in the profile':\n    FAILED RDF isomorphism with application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"\n      expected: the same RDF as the application/ld+json representation\n      actual:   not isomorphic: 9 quads against 7; only in this response: [urn:x-arq:DefaultGraph http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/027cd3cc-0c7c-47a9-81f2-6eee3bb7abda http://schema.org/size \"14\"^^xsd:long]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/ -> 200\n    response body: <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/> a <https://www.w3.org/ns/lws#Container>;\n    <https://www.w3.org/ns/lws#totalItems> 2;\n    <https://www.w3.org/ns/lws#items> <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/027cd3cc-0c7c-47a9-81f2-6eee3bb7abda>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/027cd3cc-0c7c-47a9-81f2-6eee3bb7abda> a <https://www.w3.org/ns/lws#DataResource>;\n    <http://purl.org/dc/terms/format> \"text/plain\";\n    <http://schema.org/size> \"14\"^^<http://www.w3.org/2001/XMLSchema#long>;\n    <http://purl.org/dc/terms/modified> \"2026-12-27T22:29:41.309Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/> <https://www.w3.org/ns/lws#items> <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/inner/>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/container-lws-profile-turtle/inner/> a <https://www.w3.org/ns/lws#Container>.\n"
+   "detail": "core/containers#container-lws-profile-turtle - failed [MUST] (2021 ms)\n  step 'its Content-Type names the profile, and its RDF is that of the JSON-LD in the profile':\n    FAILED RDF isomorphism with application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"\n      expected: the same RDF as the application/ld+json representation\n      actual:   not isomorphic: 9 quads against 7; only in this response: [urn:x-arq:DefaultGraph http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/15231b78-a8c2-42ae-9b9e-f40fcacb740b http://schema.org/size \"14\"^^xsd:long]\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/ -> 200\n    response body: <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/> a <https://www.w3.org/ns/lws#Container>;\n    <https://www.w3.org/ns/lws#totalItems> 2;\n    <https://www.w3.org/ns/lws#items> <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/15231b78-a8c2-42ae-9b9e-f40fcacb740b>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/15231b78-a8c2-42ae-9b9e-f40fcacb740b> a <https://www.w3.org/ns/lws#DataResource>;\n    <http://purl.org/dc/terms/format> \"text/plain\";\n    <http://schema.org/size> \"14\"^^<http://www.w3.org/2001/XMLSchema#long>;\n    <http://purl.org/dc/terms/modified> \"2026-12-27T22:42:20.246Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/> <https://www.w3.org/ns/lws#items> <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/inner/>.\n<http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/container-lws-profile-turtle/inner/> a <https://www.w3.org/ns/lws#Container>.\n"
   },
   {
    "id": "core/containers#container-listing-filtered-metadata",
    "level": "MAY",
    "outcome": "cantTell",
    "reason": "the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "core/containers#container-listing-filtered-metadata - cantTell [MAY] (951 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "core/containers#container-listing-filtered-metadata - cantTell [MAY] (1287 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "core/data_resources#error-problem-details-401",
    "level": "SHOULD",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/data_resources#error-problem-details-401 - failed [SHOULD] (979 ms)\n  step 'and the 401 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/error-problem-details-401/ -> 401\n    response body: [\n  {\n    \"@id\": \"b0\",\n    \"http://purl.org/dc/terms/title\": [\n      {\n        \"@value\": \"UnauthorizedHttpError\"\n      }\n    ],\n    \"http://purl.org/dc/terms/description\": [\n      {\n        \"@value\": \"\"\n      }\n    ]\n  }\n]\n"
+   "detail": "core/data_resources#error-problem-details-401 - failed [SHOULD] (758 ms)\n  step 'and the 401 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/error-problem-details-401/ -> 401\n    response body: [\n  {\n    \"@id\": \"b0\",\n    \"http://purl.org/dc/terms/title\": [\n      {\n        \"@value\": \"UnauthorizedHttpError\"\n      }\n    ],\n    \"http://purl.org/dc/terms/description\": [\n      {\n        \"@value\": \"\"\n      }\n    ]\n  }\n]\n"
   },
   {
    "id": "core/data_resources#error-problem-details-403",
    "level": "SHOULD",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/data_resources#error-problem-details-403 - failed [SHOULD] (916 ms)\n  step 'and the 403 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/error-problem-details-403/ -> 403\n    response body: [\n  {\n    \"@id\": \"b0\",\n    \"http://purl.org/dc/terms/title\": [\n      {\n        \"@value\": \"ForbiddenHttpError\"\n      }\n    ],\n    \"http://purl.org/dc/terms/description\": [\n      {\n        \"@value\": \"\"\n      }\n    ]\n  }\n]\n"
+   "detail": "core/data_resources#error-problem-details-403 - failed [SHOULD] (864 ms)\n  step 'and the 403 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/error-problem-details-403/ -> 403\n    response body: [\n  {\n    \"@id\": \"b0\",\n    \"http://purl.org/dc/terms/title\": [\n      {\n        \"@value\": \"ForbiddenHttpError\"\n      }\n    ],\n    \"http://purl.org/dc/terms/description\": [\n      {\n        \"@value\": \"\"\n      }\n    ]\n  }\n]\n"
   },
   {
    "id": "core/linksets#linkset-from-create-links",
    "level": "SHOULD",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#linkset-from-create-links - failed [SHOULD] (1158 ms)\n  step 'the linkset has the license link':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/license\",\"some\":[{\"pointer\":\"/href\",\"equals\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-from-create-links/7556acb8-53b4-4e1c-b957-a2e6bc7a2701\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/tou...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-from-create-links/7556acb8-53b4-4e1c-b957-a2e6bc7a2701.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-from-create-links/7556acb8-53b4-4e1c-b957-a2e6bc7a2701\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-from-create-links/\"}]}]}"
+   "detail": "core/linksets#linkset-from-create-links - failed [SHOULD] (1761 ms)\n  step 'the linkset has the license link':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/license\",\"some\":[{\"pointer\":\"/href\",\"equals\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-from-create-links/a09d6be6-339e-45e7-b889-f3db3de8ed28\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/tou...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-from-create-links/a09d6be6-339e-45e7-b889-f3db3de8ed28.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-from-create-links/a09d6be6-339e-45e7-b889-f3db3de8ed28\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-from-create-links/\"}]}]}"
   },
   {
    "id": "core/linksets#linkset-unchanged-by-content-update",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#linkset-unchanged-by-content-update - failed [MUST] (2906 ms)\n  step 'the linkset still has its license link, and not the PUT's':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/license\",\"some\":[{\"pointer\":\"/href\",\"equals\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-unchanged-by-content-update/16d62e7f-e71b-442d-8ff9-5196bd26cf74\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targe...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-unchanged-by-content-update/16d62e7f-e71b-442d-8ff9-5196bd26cf74.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-unchanged-by-content-update/16d62e7f-e71b-442d-8ff9-5196bd26cf74\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-unchanged-by-content-update/\"}]}]}"
+   "detail": "core/linksets#linkset-unchanged-by-content-update - failed [MUST] (3098 ms)\n  step 'the linkset still has its license link, and not the PUT's':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/license\",\"some\":[{\"pointer\":\"/href\",\"equals\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-unchanged-by-content-update/eb226fcd-14e6-4487-8f1d-fba1cf018c5f\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targe...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-unchanged-by-content-update/eb226fcd-14e6-4487-8f1d-fba1cf018c5f.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-unchanged-by-content-update/eb226fcd-14e6-4487-8f1d-fba1cf018c5f\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-unchanged-by-content-update/\"}]}]}"
   },
   {
    "id": "core/linksets#linkset-patch-preserves-server-links",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#linkset-patch-preserves-server-links - failed [MUST] (1463 ms)\n  step 'replacing the linkset array with a license link alone is refused':\n    FAILED status code\n      expected: 4xx\n      actual:   204\n    exchange: PATCH http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-patch-preserves-server-links/e843a934-8029-4dce-9cbd-8f134335d649.meta -> 204"
+   "detail": "core/linksets#linkset-patch-preserves-server-links - failed [MUST] (1743 ms)\n  step 'replacing the linkset array with a license link alone is refused':\n    FAILED status code\n      expected: 4xx\n      actual:   204\n    exchange: PATCH http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-patch-preserves-server-links/6f7fd84e-6f36-4569-809f-fd0fff254745.meta -> 204"
   },
   {
    "id": "core/linksets#linkset-server-links",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#linkset-server-links - failed [MUST] (2075 ms)\n  step 'its linkset holds each server link once, anchored at the resource':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/linkset\",\"count\":1},{\"pointer\":\"/linkset/0/href\",\"equalsIri\":\"${linkset}\"},{\"pointer\":\"/describedby\",\"count\":1},{\"pointer\":\"/describedby/0/href\",\"equalsIri\":\"${described}\"},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage\",\"count\":1},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage/0/href\",\"equalsIri\":\"${storage}\"},{\"pointer\":\"/up\",\"count\":1},{\"pointer\":\"/up/0/href\",\"equalsIri\":\"${test.container}\"},{\"pointer\":\"/type\",\"some\":[{\"pointer\":\"/href\",\"equalsIri\":\"https://www.w3.org/ns/lws#DataResource\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-server-links/bcfcf64e-c509-4df0-823c-458d176305d1\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchsto...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-server-links/bcfcf64e-c509-4df0-823c-458d176305d1.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-server-links/bcfcf64e-c509-4df0-823c-458d176305d1\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-server-links/\"}]}]}"
+   "detail": "core/linksets#linkset-server-links - failed [MUST] (1499 ms)\n  step 'its linkset holds each server link once, anchored at the resource':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/linkset\",\"count\":1},{\"pointer\":\"/linkset/0/href\",\"equalsIri\":\"${linkset}\"},{\"pointer\":\"/describedby\",\"count\":1},{\"pointer\":\"/describedby/0/href\",\"equalsIri\":\"${described}\"},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage\",\"count\":1},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage/0/href\",\"equalsIri\":\"${storage}\"},{\"pointer\":\"/up\",\"count\":1},{\"pointer\":\"/up/0/href\",\"equalsIri\":\"${test.container}\"},{\"pointer\":\"/type\",\"some\":[{\"pointer\":\"/href\",\"equalsIri\":\"https://www.w3.org/ns/lws#DataResource\"}]}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-server-links/3c434af5-f229-419c-8029-bb81241d9fa2\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchsto...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-server-links/3c434af5-f229-419c-8029-bb81241d9fa2.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-server-links/3c434af5-f229-419c-8029-bb81241d9fa2\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-server-links/\"}]}]}"
   },
   {
    "id": "core/linksets#linkset-root-without-up",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "step 'alice may read the storage root, which names its linkset (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "core/linksets#linkset-root-without-up - cantTell [MUST] (452 ms)\n  cantTell: step 'alice may read the storage root, which names its linkset (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'alice may read the storage root, which names its linkset (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "core/linksets#linkset-root-without-up - cantTell [MUST] (626 ms)\n  cantTell: step 'alice may read the storage root, which names its linkset (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'alice may read the storage root, which names its linkset (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "core/linksets#linkset-read-only-links-refused",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#linkset-read-only-links-refused - failed [MUST] (2755 ms)\n  step 'the read-only links are as they were':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/linkset\",\"count\":1},{\"pointer\":\"/linkset/0/href\",\"equalsIri\":\"${linkset}\"},{\"pointer\":\"/describedby\",\"count\":1},{\"pointer\":\"/describedby/0/href\",\"equalsIri\":\"${described}\"},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage\",\"count\":1},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage/0/href\",\"equalsIri\":\"${storage}\"}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-read-only-links-refused/5ab39e09-d9c7-423e-9580-7b7a133a25aa\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/c...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-read-only-links-refused/5ab39e09-d9c7-423e-9580-7b7a133a25aa.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-read-only-links-refused/5ab39e09-d9c7-423e-9580-7b7a133a25aa\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/linkset-read-only-links-refused/\"}]}]}"
+   "detail": "core/linksets#linkset-read-only-links-refused - failed [MUST] (2704 ms)\n  step 'the read-only links are as they were':\n    FAILED json /linkset some\n      expected: some element satisfies [{\"pointer\":\"/anchor\",\"equalsIri\":\"${created}\"},{\"pointer\":\"/linkset\",\"count\":1},{\"pointer\":\"/linkset/0/href\",\"equalsIri\":\"${linkset}\"},{\"pointer\":\"/describedby\",\"count\":1},{\"pointer\":\"/describedby/0/href\",\"equalsIri\":\"${described}\"},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage\",\"count\":1},{\"pointer\":\"/https:~1~1www.w3.org~1ns~1lws#storage/0/href\",\"equalsIri\":\"${storage}\"}]\n      actual:   [{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-read-only-links-refused/2eea25b2-20f2-4ba2-896a-123fc66a3183\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/c...\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-read-only-links-refused/2eea25b2-20f2-4ba2-896a-123fc66a3183.meta -> 200\n    response body: {\"linkset\":[{\"anchor\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-read-only-links-refused/2eea25b2-20f2-4ba2-896a-123fc66a3183\",\"type\":[{\"href\":\"http://www.w3.org/ns/ldp#Resource\"},{\"href\":\"https://www.w3.org/ns/lws#DataResource\"}],\"up\":[{\"href\":\"http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/linkset-read-only-links-refused/\"}]}]}"
   },
   {
    "id": "core/linksets#read-links-from-linkset",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "core/linksets#read-links-from-linkset - failed [MUST] (2083 ms)\n  step 'reading the resource names the license, the description resource and the linkset':\n    FAILED Link rel=\"license\" to https://creativecommons.org/licenses/by/4.0/\n      expected: a matching link\n      actual:   <http://www.w3.org/ns/ldp#Resource>; rel=\"type\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/read-links-from-linkset/553a8dbd-fc6e-4ead-a7bc-7c5530531b53.meta>; rel=\"describedby\", <http://router:8080/targets/css/.notifications/StreamingHTTPChannel2023/http%3A%2F%2Frouter%3A8080%2Ftargets%2Fcss%2Ftouchstone%2Fruns%2Ftouchstone-run-ba63ba68%2Fread-links-from-linkset%2F553a8dbd-fc6e-4ead-a7bc-7c5530531b53>; rel=\"http://www.w3.org/ns/solid/terms#updatesViaStreamingHttp2023\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/read-links-from-linkset/553a8dbd-fc6e-4ead-a7bc-7c5530531b53.acl>; rel=\"acl\", <http://router:8080/targets/css/touchstone/.well-known/solid>; rel=\"http://www.w3.org/ns/solid/terms#storageDescription\", <http://router:8080/targets/css/touchstone/>; rel=\"https://www.w3.org/ns/lws#storage\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/read-links-from-linkset/>; rel=\"up\", <https://www.w3.org/ns/lws#DataResource>; rel=\"type\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/read-links-from-linkset/553a8dbd-fc6e-4ead-a7bc-7c5530531b53.meta>; rel=\"linkset\"; type=\"application/linkset+json\"\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-ba63ba68/read-links-from-linkset/553a8dbd-fc6e-4ead-a7bc-7c5530531b53 -> 200\n    response body: a resource whose links are read"
+   "detail": "core/linksets#read-links-from-linkset - failed [MUST] (2058 ms)\n  step 'reading the resource names the license, the description resource and the linkset':\n    FAILED Link rel=\"license\" to https://creativecommons.org/licenses/by/4.0/\n      expected: a matching link\n      actual:   <http://www.w3.org/ns/ldp#Resource>; rel=\"type\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/read-links-from-linkset/e532914e-e4f2-48e1-8832-acb94cc98f60.meta>; rel=\"describedby\", <http://router:8080/targets/css/.notifications/StreamingHTTPChannel2023/http%3A%2F%2Frouter%3A8080%2Ftargets%2Fcss%2Ftouchstone%2Fruns%2Ftouchstone-run-7867206d%2Fread-links-from-linkset%2Fe532914e-e4f2-48e1-8832-acb94cc98f60>; rel=\"http://www.w3.org/ns/solid/terms#updatesViaStreamingHttp2023\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/read-links-from-linkset/e532914e-e4f2-48e1-8832-acb94cc98f60.acl>; rel=\"acl\", <http://router:8080/targets/css/touchstone/.well-known/solid>; rel=\"http://www.w3.org/ns/solid/terms#storageDescription\", <http://router:8080/targets/css/touchstone/>; rel=\"https://www.w3.org/ns/lws#storage\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/read-links-from-linkset/>; rel=\"up\", <https://www.w3.org/ns/lws#DataResource>; rel=\"type\", <http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/read-links-from-linkset/e532914e-e4f2-48e1-8832-acb94cc98f60.meta>; rel=\"linkset\"; type=\"application/linkset+json\"\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7867206d/read-links-from-linkset/e532914e-e4f2-48e1-8832-acb94cc98f60 -> 200\n    response body: a resource whose links are read"
   },
   {
    "id": "oauth/authorization_server#authz-token-exchange-valid",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "oauth/authorization_server#authz-token-exchange-valid - failed [MUST] (470 ms)\n  step 'exchange a did:key credential for an access token to the resource that drew the 401':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "oauth/authorization_server#authz-token-exchange-valid - failed [MUST] (786 ms)\n  step 'exchange a did:key credential for an access token to the resource that drew the 401':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "oauth/authorization_server#authz-issued-token-accepted-by-storage",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "oauth/authorization_server#authz-issued-token-accepted-by-storage - failed [MUST] (735 ms)\n  step 'obtain an access token for the storage':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "oauth/authorization_server#authz-issued-token-accepted-by-storage - failed [MUST] (821 ms)\n  step 'obtain an access token for the storage':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-expired-id-token",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-expired-id-token - failed [MUST] (680 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-expired-id-token - failed [MUST] (604 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-alg-none",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-alg-none - failed [MUST] (680 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-alg-none - failed [MUST] (601 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-bad-signature",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-bad-signature - failed [MUST] (621 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-bad-signature - failed [MUST] (669 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-hmac-public-key",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-hmac-public-key - failed [MUST] (641 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-hmac-public-key - failed [MUST] (332 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-untrusted-issuer",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-untrusted-issuer - failed [MUST] (539 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-untrusted-issuer - failed [MUST] (913 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-missing-azp",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-missing-azp - failed [MUST] (541 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-missing-azp - failed [MUST] (757 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/oidc/manifest#authn-oidc-audience-excludes-client",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-audience-excludes-client - failed [MUST] (762 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/oidc/manifest#authn-oidc-audience-excludes-client - failed [MUST] (681 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-unknown-kid",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-unknown-kid - failed [MUST] (729 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-unknown-kid - failed [MUST] (674 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-bad-signature",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-bad-signature - failed [MUST] (726 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-bad-signature - failed [MUST] (657 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-expired",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-expired - failed [MUST] (712 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-expired - failed [MUST] (657 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-alg-none",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-alg-none - failed [MUST] (780 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-alg-none - failed [MUST] (653 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-hmac-public-key",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-hmac-public-key - failed [MUST] (768 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-hmac-public-key - failed [MUST] (636 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-claims-mismatch",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-claims-mismatch - failed [MUST] (698 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-claims-mismatch - failed [MUST] (605 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-document-id-mismatch",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-document-id-mismatch - failed [MUST] (695 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-document-id-mismatch - failed [MUST] (832 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-key-not-for-authentication",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-key-not-for-authentication - failed [MUST] (756 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-key-not-for-authentication - failed [MUST] (833 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-key-revoked",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-key-revoked - failed [MUST] (756 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-key-revoked - failed [MUST] (1015 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-foreign-controller",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-foreign-controller - failed [MUST] (675 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-foreign-controller - failed [MUST] (831 ms)\n  step 'exchange the credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-valid-credential",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-valid-credential - failed [MUST] (625 ms)\n  step 'exchange the credential for an access token':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-valid-credential - failed [MUST] (732 ms)\n  step 'exchange the credential for an access token':\n    FAILED status code\n      expected: 200\n      actual:   400\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-invalid-signature",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-invalid-signature - failed [MUST] (711 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-invalid-signature - failed [MUST] (735 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-alg-none",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-alg-none - failed [MUST] (638 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-alg-none - failed [MUST] (732 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-hmac-public-key",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-hmac-public-key - failed [MUST] (634 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-hmac-public-key - failed [MUST] (731 ms)\n  step 'exchange the credential whose MAC is keyed with the PEM text':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-expired",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-expired - failed [MUST] (735 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-expired - failed [MUST] (733 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-claims-mismatch",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-claims-mismatch - failed [MUST] (638 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-claims-mismatch - failed [MUST] (616 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-audience-excludes-as",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-audience-excludes-as - failed [MUST] (626 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-audience-excludes-as - failed [MUST] (614 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-missing-exp",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-missing-exp - failed [MUST] (592 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-missing-exp - failed [MUST] (612 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-missing-iat",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-missing-iat - failed [MUST] (594 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-missing-iat - failed [MUST] (612 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-missing-subject",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-missing-subject - failed [MUST] (598 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-missing-subject - failed [MUST] (731 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-missing-issuer",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-missing-issuer - failed [MUST] (591 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-missing-issuer - failed [MUST] (733 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "auth/cid/manifest#authn-cid-didkey-missing-client-id",
    "level": "MUST",
    "outcome": "failed",
    "reason": "",
-   "detail": "auth/cid/manifest#authn-cid-didkey-missing-client-id - failed [MUST] (660 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
+   "detail": "auth/cid/manifest#authn-cid-didkey-missing-client-id - failed [MUST] (1563 ms)\n  step 'exchange the defective credential':\n    FAILED json /error equals\n      expected: \"invalid_request\"\n      actual:   \"invalid_target\"\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 400\n    response body: {\"error\":\"invalid_target\",\"error_description\":\"http://router:8080/targets/css/touchstone/runs/ is not a storage known to this authorization server.\"}"
   },
   {
    "id": "access/manifest#access-grant-endpoint-is-container",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "step 'The access grant endpoint is an LWS container': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/manifest#access-grant-endpoint-is-container - cantTell [MUST] (756 ms)\n  cantTell: step 'The access grant endpoint is an LWS container': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'The access grant endpoint is an LWS container':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/manifest#access-grant-endpoint-is-container - cantTell [MUST] (525 ms)\n  cantTell: step 'The access grant endpoint is an LWS container': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'The access grant endpoint is an LWS container':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/manifest#access-grant-revoke",
    "level": "SHOULD",
    "outcome": "cantTell",
    "reason": "step 'make the test container public (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/manifest#access-grant-revoke - cantTell [SHOULD] (634 ms)\n  cantTell: step 'make the test container public (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'make the test container public (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/manifest#access-grant-revoke - cantTell [SHOULD] (752 ms)\n  cantTell: step 'make the test container public (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'make the test container public (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/manifest#access-grant-inbox-notified",
    "level": "SHOULD",
    "outcome": "cantTell",
    "reason": "step 'grant bob read, naming this test's inbox (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/manifest#access-grant-inbox-notified - cantTell [SHOULD] (962 ms)\n  cantTell: step 'grant bob read, naming this test's inbox (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'grant bob read, naming this test's inbox (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/manifest#access-grant-inbox-notified - cantTell [SHOULD] (719 ms)\n  cantTell: step 'grant bob read, naming this test's inbox (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'grant bob read, naming this test's inbox (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/manifest#access-request-cancel",
    "level": "SHOULD",
    "outcome": "cantTell",
    "reason": "step 'bob asks for read access to the test container (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/manifest#access-request-cancel - cantTell [SHOULD] (629 ms)\n  cantTell: step 'bob asks for read access to the test container (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'bob asks for read access to the test container (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/manifest#access-request-cancel - cantTell [SHOULD] (658 ms)\n  cantTell: step 'bob asks for read access to the test container (otherwise this test does not apply)': the storage description: GET http://router:8080/targets/css/touchstone/ answered 501\n  step 'bob asks for read access to the test container (otherwise this test does not apply)':\n    error: cannot build the request: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/odrl/manifest#getContainer-public-read",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/odrl/manifest#getContainer-public-read - cantTell [MUST] (713 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/odrl/manifest#getContainer-public-read - cantTell [MUST] (829 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/odrl/manifest#readDataResource-public-read",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/odrl/manifest#readDataResource-public-read - cantTell [MUST] (707 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/odrl/manifest#readDataResource-public-read - cantTell [MUST] (826 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   },
   {
    "id": "access/odrl/manifest#access-grant-authenticated-agent",
    "level": "MUST",
    "outcome": "cantTell",
    "reason": "the storage description: GET http://router:8080/targets/css/touchstone/ answered 501",
-   "detail": "access/odrl/manifest#access-grant-authenticated-agent - cantTell [MUST] (693 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
+   "detail": "access/odrl/manifest#access-grant-authenticated-agent - cantTell [MUST] (825 ms)\n  cantTell: the storage description: GET http://router:8080/targets/css/touchstone/ answered 501"
   }
  ],
  "tests": {
