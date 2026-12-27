@@ -1,0 +1,82 @@
+name: LWS conformance
+
+# Runs Touchstone (https://github.com/ebremer/touchstone) against the server commit in versions.env,
+# with Touchstone's own Docker setup for the Community Solid Server.
+on:
+  push:
+    branches: [ ci/lws-conformance ]
+    paths: [ versions.env, .github/workflows/lws-conformance.yml ]
+
+permissions: {}
+
+concurrency:
+  group: lws-conformance
+  cancel-in-progress: false
+
+jobs:
+  # Runs third-party code, so it gets a read-only token and keeps no credentials.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: ci
+      - name: Read versions.env
+        run: grep -E '^(CSS_REPO|CSS_REF|TOUCHSTONE_REF|LABEL)=' ci/versions.env >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          repository: ebremer/touchstone
+          ref: ${{ env.TOUCHSTONE_REF }}
+          persist-credentials: false
+          path: touchstone
+      - name: Run Touchstone against the server
+        run: |
+          set +e
+          touchstone/targetservers/run-all.sh css
+          code=$?
+          # 1 means "tested, not conformant", which is a result. 2 means there is no verdict.
+          if [ "$code" -ge 2 ]; then exit "$code"; fi
+      - name: Summarise
+        run: |
+          mkdir -p out
+          python3 ci/summarise.py "$(ls touchstone/targetservers/runs/*/reports/*/report.json | tail -1)" out
+          cat out/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: summary
+          path: out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: report
+          path: |
+            touchstone/targetservers/runs/*/reports
+            touchstone/targetservers/runs/*/css.log
+
+  # Only copies the summary into this branch.
+  record:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: summary
+          path: out
+      - name: Commit the results
+        run: |
+          mkdir -p results
+          cp out/latest.md out/latest.json results/
+          [ -f results/history.csv ] || echo 'finished,css,touchstone,tests,passed,failed,cantTell,inapplicable,mustFailures,label' > results/history.csv
+          cat out/row.csv >> results/history.csv
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results
+          git commit -m "Results: $(cut -d, -f5 out/row.csv) passed, $(cut -d, -f6 out/row.csv) failed"
+          git pull --rebase
+          git push
