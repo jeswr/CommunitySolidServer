@@ -3,6 +3,7 @@ import { DataFactory as DF } from 'n3';
 import { UnprocessableEntityHttpError } from '../../../src/util/errors/UnprocessableEntityHttpError';
 import {
   IANA_RELATION_NAMESPACE,
+  isServerManagedRelation,
   linksetToLinks,
   linksToLinkset,
   linkToQuad,
@@ -10,7 +11,7 @@ import {
   quadToLink,
   relationToPredicate,
 } from '../../../src/util/LinksetUtil';
-import { LDP, RDF } from '../../../src/util/Vocabularies';
+import { LDP, LWS, RDF } from '../../../src/util/Vocabularies';
 
 describe('LinksetUtil', (): void => {
   const subject = 'http://example.com/foo';
@@ -44,6 +45,20 @@ describe('LinksetUtil', (): void => {
 
     it('converts registered relations to lowercase IANA predicates.', async(): Promise<void> => {
       expect(relationToPredicate('DescribedBy')).toBe(`${IANA_RELATION_NAMESPACE}describedby`);
+    });
+  });
+
+  describe('#isServerManagedRelation', (): void => {
+    it('returns true for relations with a meaning for the server.', async(): Promise<void> => {
+      for (const rel of [ 'up', 'LinkSet', LWS.storage, LDP.contains, 'http://purl.org/dc/terms/modified' ]) {
+        expect(isServerManagedRelation(rel)).toBe(true);
+      }
+    });
+
+    it('returns false for relations clients can use.', async(): Promise<void> => {
+      for (const rel of [ 'license', 'http://example.com/rel', 'http://www.w3.org/ns/ldp#inbox' ]) {
+        expect(isServerManagedRelation(rel)).toBe(false);
+      }
     });
   });
 

@@ -3,7 +3,7 @@ import fetch from 'cross-fetch';
 import { getLoggerFor } from 'global-logger-factory';
 import { LWS_CONTEXT_URI } from '../../../authorization/lws/AccessGrantUtil';
 import { createErrorMessage } from '../../../util/errors/ErrorUtil';
-import { APPLICATION_LWS_JSON } from '../../../util/ContentTypes';
+import { APPLICATION_LD_JSON_LWS } from '../../../util/ContentTypes';
 import type { HttpMessageSigner } from './HttpMessageSigner';
 import type { LwsNotificationSenderInput } from './LwsNotificationSender';
 import { LwsDeliveryError, LwsNotificationSender } from './LwsNotificationSender';
@@ -59,8 +59,8 @@ export class WebhookLwsNotificationSender extends LwsNotificationSender {
       let status: number | undefined;
       try {
         const headers = this.signer ?
-            await this.signer.sign(inbox, APPLICATION_LWS_JSON, body, keyId) :
-            { 'content-type': APPLICATION_LWS_JSON };
+            await this.signer.sign(inbox, APPLICATION_LD_JSON_LWS, body, keyId) :
+            { 'content-type': APPLICATION_LD_JSON_LWS };
         // Redirects are not followed, as they would turn the POST request into a GET request
         const response = await fetch(inbox, { method: 'POST', headers, body, redirect: 'manual' });
         status = response.status;

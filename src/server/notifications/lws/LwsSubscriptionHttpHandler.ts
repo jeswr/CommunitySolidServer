@@ -10,7 +10,12 @@ import type { PermissionReader } from '../../../authorization/PermissionReader';
 import { NoContentResponseDescription } from '../../../http/output/response/NoContentResponseDescription';
 import { ResponseDescription } from '../../../http/output/response/ResponseDescription';
 import { BasicRepresentation } from '../../../http/representation/BasicRepresentation';
-import { APPLICATION_JSON, APPLICATION_LD_JSON, APPLICATION_LWS_JSON } from '../../../util/ContentTypes';
+import {
+  APPLICATION_JSON,
+  APPLICATION_LD_JSON,
+  APPLICATION_LD_JSON_LWS,
+  APPLICATION_LWS_JSON,
+} from '../../../util/ContentTypes';
 import { BadRequestHttpError } from '../../../util/errors/BadRequestHttpError';
 import { ForbiddenHttpError } from '../../../util/errors/ForbiddenHttpError';
 import { MethodNotAllowedHttpError } from '../../../util/errors/MethodNotAllowedHttpError';
@@ -20,6 +25,7 @@ import { UnauthorizedHttpError } from '../../../util/errors/UnauthorizedHttpErro
 import { UnsupportedMediaTypeHttpError } from '../../../util/errors/UnsupportedMediaTypeHttpError';
 import { isJsonObject } from '../../../util/JsonMergePatch';
 import { IdentifierSetMultiMap } from '../../../util/map/IdentifierMap';
+import { parseContentType } from '../../../util/HeaderUtil';
 import { joinUrl } from '../../../util/PathUtil';
 import { readableToString } from '../../../util/StreamUtil';
 import { LWS, RDF, SOLID_ERROR, SOLID_HTTP } from '../../../util/Vocabularies';
@@ -62,9 +68,9 @@ export interface LwsSubscriptionHttpHandlerArgs {
  *
  * A POST request to the endpoint creates a subscription,
  * if the subscriber can read all resources of the `topic` array.
- * An access token for the subscription endpoint is issued for a storage,
- * as the endpoint itself is not part of any storage,
- * so subscribers can only subscribe to resources in the storage of their token.
+ * The endpoint is not part of any storage, so it accepts access tokens that were issued for the endpoint itself.
+ * Access tokens for a storage are also accepted,
+ * in which case the subscriber can only subscribe to resources in that storage.
  * A GET request to the endpoint returns the subscriptions of the subscriber as an LWS container.
  * Every subscription supports GET and DELETE requests.
  * Subscriptions of authenticated subscribers can only be accessed by the same agent.
@@ -128,7 +134,7 @@ export class LwsSubscriptionHttpHandler extends OperationHttpHandler {
   private async subscribe(contentType: string | undefined, body: string, credentials: Credentials):
   Promise<ResponseDescription> {
     if (!contentType || !JSON_TYPES.has(contentType)) {
-      throw new UnsupportedMediaTypeHttpError(`Subscription requests need to be ${APPLICATION_LWS_JSON}.`);
+      throw new UnsupportedMediaTypeHttpError(`Subscription requests need to be ${APPLICATION_LD_JSON_LWS}.`);
     }
     let json: unknown;
     try {
@@ -255,7 +261,8 @@ export class LwsSubscriptionHttpHandler extends OperationHttpHandler {
   }
 
   private respond(statusCode: number, json: Record<string, unknown>, head = false): ResponseDescription {
-    const representation = new BasicRepresentation(JSON.stringify(json), APPLICATION_LWS_JSON);
+    const representation = new BasicRepresentation(JSON.stringify(json), APPLICATION_LD_JSON);
+    representation.metadata.contentTypeObject = parseContentType(APPLICATION_LD_JSON_LWS);
     if (head) {
       representation.data.destroy();
       return new ResponseDescription(statusCode, representation.metadata);

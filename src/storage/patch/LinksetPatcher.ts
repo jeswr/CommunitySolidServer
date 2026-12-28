@@ -9,18 +9,21 @@ import { InternalServerError } from '../../util/errors/InternalServerError';
 import { NotImplementedHttpError } from '../../util/errors/NotImplementedHttpError';
 import { applyJsonPatchDocument } from '../../util/JsonPatch';
 import type { Link } from '../../util/LinksetUtil';
-import { linksetToLinks, linksToLinkset } from '../../util/LinksetUtil';
-import type { LinksetMapper } from '../conversion/LinksetMapper';
+import { isServerManagedRelation, linksetToLinks, linksToLinkset } from '../../util/LinksetUtil';
+import { isContainerPath } from '../../util/PathUtil';
 import { arrayifyStream } from '../../util/StreamUtil';
+import { LWS } from '../../util/Vocabularies';
+import type { LinksetMapper } from '../conversion/LinksetMapper';
+import { READ_ONLY_RELATIONS } from '../conversion/LinksetMapper';
 import { assertJsonPatchType, readJsonPatchDocument } from './JsonPatcher';
 import type { RepresentationPatcherInput } from './RepresentationPatcher';
 import { RepresentationPatcher } from './RepresentationPatcher';
 
 /**
- * Returns the sorted, unique targets of the `up` links.
+ * Returns the sorted targets of the links with the given relation type, as a single string.
  */
-function getUpLinks(links: Link[]): string[] {
-  return [ ...new Set(links.filter((link): boolean => link.rel === 'up').map((link): string => link.href)) ].sort();
+function getTargets(links: Link[], rel: string): string {
+  return links.filter((link): boolean => link.rel === rel).map((link): string => link.href).sort().join(' ');
 }
 
 /**
@@ -31,8 +34,10 @@ function getUpLinks(links: Link[]): string[] {
  *
  * The patch is applied to the linkset document as it is presented to clients,
  * after which the resulting links are converted back to RDF metadata.
- * Server-managed links, such as `up` and `type`, can not be modified and leaving them out has no effect.
- * Changing the `up` links would move the resource, which is not supported, so such patches are rejected:
+ * LWS, §Read-only server-managed links: "Any attempt by a client to modify them is an error
+ * and MUST be rejected as such by the server." This includes removing them.
+ * The LWS type of the resource can not be removed either.
+ * Changing the `up` link would move the resource, which is not supported, so such patches are rejected:
  * LWS, §Moving Resources: "A server that does not allow it MUST reject the request with an appropriate 4xx status
  * code, such as 409 Conflict".
  * Links with an anchor other than the described resource are rejected.
@@ -79,10 +84,22 @@ export class LinksetPatcher extends RepresentationPatcher<Representation> {
       throw new ConflictHttpError(`This linkset can only contain links with anchor ${subject}.`);
     }
 
-    const currentUp = getUpLinks(currentLinks);
-    const patchedUp = getUpLinks(links);
-    if (patchedUp.length > 0 && patchedUp.join(' ') !== currentUp.join(' ')) {
+    for (const rel of READ_ONLY_RELATIONS) {
+      if (getTargets(links, rel) !== getTargets(currentLinks, rel)) {
+        throw new ConflictHttpError(`The ${rel} link of a linkset can not be modified.`);
+      }
+    }
+    if (getTargets(links, 'up') !== getTargets(currentLinks, 'up')) {
       throw new ConflictHttpError('Moving resources by changing their up link is not supported.');
+    }
+    const type = isContainerPath(subject) ? LWS.Container : LWS.DataResource;
+    if (!links.some((link): boolean => link.rel === 'type' && link.href === type)) {
+      throw new ConflictHttpError(`The type link to ${type} can not be removed.`);
+    }
+    const allowed = new Set([ ...READ_ONLY_RELATIONS, 'type', 'up' ]);
+    const managed = links.find((link): boolean => !allowed.has(link.rel) && isServerManagedRelation(link.rel));
+    if (managed) {
+      throw new ConflictHttpError(`Links with relation type ${managed.rel} are managed by the server.`);
     }
 
     this.logger.debug(`Applying ${patch.metadata.contentType} to linkset ${identifier.path}`);

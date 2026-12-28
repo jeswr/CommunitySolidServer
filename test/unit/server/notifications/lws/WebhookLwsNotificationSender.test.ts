@@ -38,7 +38,7 @@ describe('A WebhookLwsNotificationSender', (): void => {
     jest.clearAllMocks();
     fetchMock.mockResolvedValue({ status: 200 });
     signer = {
-      sign: jest.fn().mockResolvedValue({ 'content-type': 'application/lws+json', signature: 'sig1=:abc:' }),
+      sign: jest.fn().mockResolvedValue({ 'content-type': 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"', signature: 'sig1=:abc:' }),
     } as any;
   });
 
@@ -52,7 +52,7 @@ describe('A WebhookLwsNotificationSender', (): void => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenLastCalledWith(inbox, {
       method: 'POST',
-      headers: { 'content-type': 'application/lws+json' },
+      headers: { 'content-type': 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"' },
       body: expectedBody,
       redirect: 'manual',
     });
@@ -64,13 +64,13 @@ describe('A WebhookLwsNotificationSender', (): void => {
     expect(signer.sign).toHaveBeenCalledTimes(1);
     expect(signer.sign).toHaveBeenLastCalledWith(
       inbox,
-      'application/lws+json',
+      'application/ld+json; profile="https://www.w3.org/ns/lws/v1"',
       expectedBody,
       `${storage}#${LWS_NOTIFICATION_KEY_FRAGMENT}`,
     );
     expect(fetchMock).toHaveBeenLastCalledWith(inbox, {
       method: 'POST',
-      headers: { 'content-type': 'application/lws+json', signature: 'sig1=:abc:' },
+      headers: { 'content-type': 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"', signature: 'sig1=:abc:' },
       body: expectedBody,
       redirect: 'manual',
     });

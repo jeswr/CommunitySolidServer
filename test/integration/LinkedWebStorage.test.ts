@@ -70,8 +70,8 @@ async function exchange(agent: Agent, resource = baseUrl): Promise<Response> {
   });
 }
 
-async function getAccessToken(agent: Agent): Promise<string> {
-  const response = await exchange(agent);
+async function getAccessToken(agent: Agent, resource?: string): Promise<string> {
+  const response = await exchange(agent, resource);
   expect(response.status).toBe(200);
   return (await response.json() as { access_token: string }).access_token;
 }
@@ -203,15 +203,17 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
   });
 
   it('serves the storage description on the storage URI.', async(): Promise<void> => {
-    const response = await fetch(baseUrl, { headers: { accept: 'application/lws+cid' }});
+    const response = await fetch(baseUrl, { headers: { accept: 'application/cid' }});
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-type')).toBe('application/lws+cid');
+    expect(response.headers.get('content-type')).toBe('application/cid');
     expect(getLinks(response)).toContain(`<${baseUrl}>; rel="${LWS}storage"`);
     const description = await response.json();
     expect(description).toEqual(expect.objectContaining({
       id: baseUrl,
       type: 'Storage',
-      service: expect.arrayContaining([{ type: 'StorageRoot', serviceEndpoint: baseUrl }]),
+      service: expect.arrayContaining([
+        { type: 'StorageRoot', serviceEndpoint: baseUrl, conformsTo: [ 'https://www.w3.org/TR/lws10-core/' ]},
+      ]),
     }));
   });
 
@@ -288,7 +290,7 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
     expect(links).toContain(`<${baseUrl}>; rel="${LWS}storage"`);
   });
 
-  it('represents containers as application/lws+json.', async(): Promise<void> => {
+  it('still represents containers as application/lws+json when requested.', async(): Promise<void> => {
     const response = await fetch(container, {
       headers: { authorization: `Bearer ${aliceToken}`, accept: 'application/lws+json' },
     });
@@ -297,7 +299,11 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
     const body = await response.json();
     expect(body).toEqual(expect.objectContaining({ id: container, type: 'Container', totalItems: 1 }));
     expect(body.items[0]).toEqual(
-      expect.objectContaining({ id: resource, type: 'DataResource', format: 'text/plain' }),
+      expect.objectContaining({
+        id: resource,
+        type: 'DataResource',
+        representations: [ expect.objectContaining({ format: 'text/plain' }) ],
+      }),
     );
   });
 
@@ -335,17 +341,34 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
   it(`returns ${wildcardResult} for */*.`, async(): Promise<void> => {
     const response = await fetch(baseUrl, { headers: { authorization: `Bearer ${aliceToken}`, accept: '*/*' }});
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-type')).toBe(protocolArgs.dual ? 'text/turtle' : 'application/lws+cid');
+    expect(response.headers.get('content-type')).toBe(protocolArgs.dual ? 'text/turtle' : 'application/cid');
   });
 
   it('modifies linksets with JSON Merge Patch.', async(): Promise<void> => {
     const head = await fetch(resource, { method: 'HEAD', headers: { authorization: `Bearer ${aliceToken}` }});
     const linkset = /<([^>]+)>; rel="linkset"/u.exec(head.headers.get('link')!)![1];
 
+    // Leaving out the links of the server would remove them
     let response = await fetch(linkset, {
       method: 'PATCH',
       headers: { authorization: `Bearer ${aliceToken}`, 'content-type': 'application/merge-patch+json' },
       body: JSON.stringify({ linkset: [{ anchor: resource, author: [{ href: 'https://example.com/alice' }]}]}),
+    });
+    expect(response.status).toBe(409);
+
+    response = await fetch(linkset, {
+      headers: { authorization: `Bearer ${aliceToken}`, accept: 'application/linkset+json' },
+    });
+    const original = await response.json();
+    expect(original.linkset[0]).toEqual(expect.objectContaining({
+      linkset: [{ href: linkset }],
+      [`${LWS}storage`]: [{ href: baseUrl }],
+    }));
+    original.linkset[0].author = [{ href: 'https://example.com/alice' }];
+    response = await fetch(linkset, {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${aliceToken}`, 'content-type': 'application/merge-patch+json' },
+      body: JSON.stringify(original),
     });
     expect(response.status).toBe(204);
 
@@ -393,6 +416,41 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
     expect(body.linkset[0].author).toEqual([{ href: 'https://example.com/bob' }]);
   });
 
+  it('stores the links of new resources and keeps them when the content is replaced.', async(): Promise<void> => {
+    let response = await fetch(container, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${aliceToken}`,
+        'content-type': 'text/plain',
+        link: '<https://example.com/license>; rel="license"',
+      },
+      body: 'licensed',
+    });
+    expect(response.status).toBe(201);
+    const licensed = response.headers.get('location')!;
+
+    response = await fetch(licensed, {
+      method: 'PUT',
+      headers: {
+        authorization: `Bearer ${aliceToken}`,
+        'content-type': 'text/markdown',
+        link: '<https://example.com/other>; rel="license"',
+      },
+      body: 'new content',
+    });
+    expect(response.status).toBe(204);
+
+    response = await fetch(licensed, { headers: { authorization: `Bearer ${aliceToken}` }});
+    expect(response.headers.get('content-type')).toBe('text/markdown');
+    await expect(response.text()).resolves.toBe('new content');
+    const links = getLinks(response);
+    expect(links).toContain('<https://example.com/license>; rel="license"');
+    expect(links.filter((link): boolean => link.includes('rel="license"'))).toHaveLength(1);
+
+    response = await fetch(licensed, { method: 'DELETE', headers: { authorization: `Bearer ${aliceToken}` }});
+    expect(response.status).toBe(204);
+  });
+
   it('modifies JSON resources with JSON Patch.', async(): Promise<void> => {
     const json = `${container}data.json`;
     let response = await fetch(json, {
@@ -437,7 +495,7 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
   });
 
   it('advertises the access and notification services in the storage description.', async(): Promise<void> => {
-    const response = await fetch(baseUrl, { headers: { accept: 'application/lws+cid' }});
+    const response = await fetch(baseUrl, { headers: { accept: 'application/cid' }});
     const description = await response.json();
     expect(description.service).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: 'AccessGrantService', serviceEndpoint: `${baseUrl}.lws/grants/` }),
@@ -606,6 +664,15 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
       }));
     });
 
+    it('accepts access tokens that were requested for the endpoint itself.', async(): Promise<void> => {
+      const token = await getAccessToken(alice, endpoint);
+      let response = await fetch(endpoint, { headers: { authorization: `Bearer ${token}` }});
+      expect(response.status).toBe(200);
+      // This does not give access to a storage
+      response = await fetch(container, { headers: { authorization: `Bearer ${token}` }});
+      expect(response.status).toBe(401);
+    });
+
     it('rejects subscriptions for topics the subscriber can not read.', async(): Promise<void> => {
       const bobToken = await getAccessToken(bob);
       const response = await fetch(endpoint, {
@@ -624,7 +691,7 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
       });
       const created = response.headers.get('location')!;
       const delivery = await waitForDelivery(deliveries, ({ body }): boolean => body.activity?.object?.id === created);
-      expect(delivery.headers['content-type']).toBe('application/lws+json');
+      expect(delivery.headers['content-type']).toBe('application/ld+json; profile="https://www.w3.org/ns/lws/v1"');
       expect(delivery.headers['signature-input']).toContain(`keyid="${baseUrl}#lws-notification-key"`);
       expect(delivery.body).toEqual(expect.objectContaining({ type: 'Notification', storage: baseUrl }));
       expect(delivery.body.activity).toEqual(expect.objectContaining({

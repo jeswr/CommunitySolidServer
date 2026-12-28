@@ -2,13 +2,34 @@ import type { NamedNode, Quad } from '@rdfjs/types';
 import { DataFactory } from 'n3';
 import { UnprocessableEntityHttpError } from './errors/UnprocessableEntityHttpError';
 import { isJsonObject } from './JsonMergePatch';
-import { LDP, RDF } from './Vocabularies';
+import { DC, IANA, LDP, LWS, MA, PIM, POSIX, RDF } from './Vocabularies';
 
 /**
  * Namespace of the IANA link relation registry,
  * used to convert registered relation types to IRIs.
  */
 export const IANA_RELATION_NAMESPACE = 'http://www.iana.org/assignments/relation/';
+
+/**
+ * Link relations whose links can only be created by the server.
+ */
+const SERVER_MANAGED_RELATIONS = new Set([ 'acl', 'describedby', 'item', 'linkset', 'preserve', 'type', 'up' ]);
+
+/**
+ * Namespaces of predicates that have a meaning for the server,
+ * so clients can not use them as extension relation types.
+ */
+const SERVER_MANAGED_NAMESPACES = [
+  'http://www.w3.org/ns/auth/acl#',
+  'urn:npm:solid:community-server:',
+  IANA.namespace,
+  LDP.namespace,
+  LWS.namespace,
+  MA.namespace,
+  PIM.namespace,
+  POSIX.namespace,
+  RDF.namespace,
+];
 
 /**
  * A target object in a linkset document, as defined in RFC 9264.
@@ -76,6 +97,20 @@ export function relationToPredicate(rel: string): string {
     return rel;
   }
   return `${IANA_RELATION_NAMESPACE}${rel.toLowerCase()}`;
+}
+
+/**
+ * Determines whether links with the given relation type are managed by the server.
+ *
+ * LWS, §Linkset Resource: "Server implementations MAY consider as server-managed more relation types
+ * than the one listed in this specification."
+ */
+export function isServerManagedRelation(rel: string): boolean {
+  if (rel === LDP.inbox) {
+    return false;
+  }
+  return SERVER_MANAGED_RELATIONS.has(rel.toLowerCase()) || rel === DC.modified ||
+    SERVER_MANAGED_NAMESPACES.some((namespace): boolean => rel.startsWith(namespace));
 }
 
 /**

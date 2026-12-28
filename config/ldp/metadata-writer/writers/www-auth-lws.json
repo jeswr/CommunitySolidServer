@@ -7,7 +7,8 @@
       "@type": "LwsWwwAuthMetadataWriter",
       "asUri": { "@id": "urn:solid-server:default:variable:baseUrl" },
       "storageStrategy": { "@id": "urn:solid-server:default:StorageLocationStrategy" },
-      "baseUrl": { "@id": "urn:solid-server:default:variable:baseUrl" }
+      "baseUrl": { "@id": "urn:solid-server:default:variable:baseUrl" },
+      "servicePaths": [ ".notifications/lws/" ]
     }
   ]
 }

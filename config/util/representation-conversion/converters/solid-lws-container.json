@@ -2,7 +2,7 @@
   "@context": "https://linkedsoftwaredependencies.org/bundles/npm/@solid/community-server/^8.0.0/components/context.jsonld",
   "@graph": [
     {
-      "comment": "Converts containers to the LWS container representation, but only if application/lws+json or application/json is explicitly preferred. Other requests, including application/ld+json, receive the LDP representation Solid clients expect.",
+      "comment": "Converts containers to the LWS container representation, but only if application/json, application/lws+json, or an RDF media type with the LWS profile is explicitly preferred. Other requests, including application/ld+json without that profile, receive the LDP representation Solid clients expect.",
       "@id": "urn:solid-server:default:ContainerToLwsJsonConverter",
       "@type": "ContainerToLwsJsonConverter",
       "options_pageSize": 1000,

@@ -10,6 +10,7 @@ import {
   APPLICATION_JSON,
   APPLICATION_LD_JSON,
   APPLICATION_LWS_JSON,
+  APPLICATION_OCTET_STREAM,
   INTERNAL_QUADS,
   TEXT_TURTLE,
 } from '../../util/ContentTypes';
@@ -56,13 +57,20 @@ export const PAGINATION_RELATIONS = {
 };
 
 /**
+ * A description of one representation of a contained data resource.
+ */
+export interface LwsRepresentationDescription {
+  format: string;
+  size?: number;
+}
+
+/**
  * A contained resource description as defined by the LWS container representation.
  */
 export interface LwsContainedResource {
   id: string;
   type: string | string[];
-  format?: string;
-  size?: number;
+  representations?: LwsRepresentationDescription[];
   modified?: string;
 }
 
@@ -79,12 +87,13 @@ export interface LwsContainerRepresentation {
 
 /**
  * Converts the internal quad representation of a container
- * into an LWS container representation (`application/lws+json`).
+ * into an LWS container representation (`application/ld+json; profile="https://www.w3.org/ns/lws/v1"`).
  *
- * LWS, §Media Type Equivalence: "For container representations, the media types `application/lws+json`,
- * `application/ld+json`, and `application/json` are equivalent: the response body is the same JSON-LD document
- * [...] and only the `Content-Type` response header varies."
+ * LWS, §Container Media Type: "An LWS container representation MUST support the media type `application/ld+json`
+ * with the LWS profile, that is, `application/ld+json; profile="https://www.w3.org/ns/lws/v1"`."
  *
+ * The same document can also be requested as `application/json`, and as `application/lws+json`,
+ * the media type of the drafts before 23 November 2026.
  * Which of these media types are produced, and with which weights, can be configured through `outputPreferences`.
  * This allows a server that also serves Solid clients to keep producing the LDP JSON-LD representation
  * for `application/ld+json` requests.
@@ -103,8 +112,8 @@ export interface LwsContainerRepresentation {
  * Clients can also request the LWS profile in one of the `profileTypes`, such as
  * `Accept: text/turtle; profile="https://www.w3.org/ns/lws/v1"`.
  * LWS, §Content Negotiation: "If the server selects such a media type, the response MUST conform to the LWS profile,
- * that is, it MUST be RDF isomorphic to the `application/lws+json` representation,
  * and its `Content-Type` MUST include the same `profile` parameter."
+ * In RDF media types other than JSON-LD, this is the RDF that the JSON-LD representation encodes.
  * Such a request is accepted if no other media type has a higher weight,
  * whatever the values of `strictPreferences` and `requireExplicit`.
  *
@@ -138,9 +147,9 @@ export class ContainerToLwsJsonConverter extends BaseTypedRepresentationConverte
     profileTypes?: string[];
   } = {}) {
     super(INTERNAL_QUADS, options.outputPreferences ?? {
-      [APPLICATION_LWS_JSON]: 1,
       [APPLICATION_LD_JSON]: 1,
-      [APPLICATION_JSON]: 1,
+      [APPLICATION_JSON]: 0.9,
+      [APPLICATION_LWS_JSON]: 0.9,
     });
     this.strictPreferences = options.strictPreferences ?? false;
     this.requireExplicit = options.requireExplicit ?? false;
@@ -176,9 +185,8 @@ export class ContainerToLwsJsonConverter extends BaseTypedRepresentationConverte
   public async handle({ identifier, representation, preferences }: RepresentationConverterArgs):
   Promise<Representation> {
     const profileType = this.getProfileType(preferences);
-    // Prefer the LWS media type in case multiple of the equivalent types match equally well
     const contentType = profileType ?? getConversionTarget(await this.outputTypes, preferences.type) ??
-      APPLICATION_LWS_JSON;
+      APPLICATION_LD_JSON;
 
     const store = await readableToQuads(representation.data);
     const container = identifier.path;
@@ -200,14 +208,15 @@ export class ContainerToLwsJsonConverter extends BaseTypedRepresentationConverte
       items,
     };
 
-    if (!profileType) {
+    if (!profileType && contentType !== APPLICATION_LD_JSON) {
       return new BasicRepresentation(JSON.stringify(result), metadata);
     }
-    metadata.contentTypeObject = new ContentType(profileType, { profile: LWS_PROFILE });
-    if (profileType === APPLICATION_LD_JSON) {
+    // The JSON-LD document always conforms to the LWS profile, also if the request did not mention the profile
+    metadata.contentTypeObject = new ContentType(contentType, { profile: LWS_PROFILE });
+    if (contentType === APPLICATION_LD_JSON) {
       return new BasicRepresentation(JSON.stringify(result), metadata);
     }
-    return new BasicRepresentation(this.serializeProfile(result, profileType), metadata);
+    return new BasicRepresentation(this.serializeProfile(result, contentType), metadata);
   }
 
   /**
@@ -252,10 +261,14 @@ export class ContainerToLwsJsonConverter extends BaseTypedRepresentationConverte
       if (item.type === 'Container') {
         continue;
       }
-      // Data resources always have a format
-      quads.push(DataFactory.quad(child, DC.terms.format, DataFactory.literal(item.format!)));
-      if (item.size !== undefined) {
-        quads.push(DataFactory.quad(child, SCHEMA.terms.size, DataFactory.literal(`${item.size}`, XSD.terms.long)));
+      // Data resources always have representations
+      for (const { format, size } of item.representations!) {
+        const node = DataFactory.blankNode();
+        quads.push(DataFactory.quad(child, LWS.terms.representations, node));
+        quads.push(DataFactory.quad(node, DC.terms.format, DataFactory.literal(format)));
+        if (size !== undefined) {
+          quads.push(DataFactory.quad(node, SCHEMA.terms.size, DataFactory.literal(`${size}`, XSD.terms.long)));
+        }
       }
       if (item.modified) {
         quads.push(DataFactory.quad(child, DC.terms.modified, DataFactory.literal(item.modified, XSD.terms.dateTime)));
@@ -318,14 +331,14 @@ export class ContainerToLwsJsonConverter extends BaseTypedRepresentationConverte
     const description: LwsContainedResource = { id, type: isContainer ? 'Container' : 'DataResource' };
 
     if (!isContainer) {
-      const format = this.findFormat(quads);
-      // LWS: "`format` [...] MUST be present for DataResources."
-      description.format = format ?? 'application/octet-stream';
-    }
-
-    const size = this.findObject(quads, POSIX.terms.size);
-    if (size && !isContainer && /^\d+$/u.test(size.value)) {
-      description.size = Number.parseInt(size.value, 10);
+      // LWS: "The array MUST describe the representation in the media type
+      // with which a client most recently created or replaced the resource"
+      const stored: LwsRepresentationDescription = { format: this.findFormat(quads) ?? APPLICATION_OCTET_STREAM };
+      const size = this.findObject(quads, POSIX.terms.size);
+      if (size && /^\d+$/u.test(size.value)) {
+        stored.size = Number.parseInt(size.value, 10);
+      }
+      description.representations = [ stored ];
     }
 
     const modified = this.findObject(quads, DC.terms.modified);

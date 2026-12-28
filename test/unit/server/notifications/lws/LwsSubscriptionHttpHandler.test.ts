@@ -119,7 +119,8 @@ describe('A LwsSubscriptionHttpHandler', (): void => {
         clientId: 'http://client.example/id',
       });
       expect(result.metadata?.get(SOLID_HTTP.terms.location)?.value).toBe(created.id);
-      expect(result.metadata?.contentType).toBe('application/lws+json');
+      expect(result.metadata?.contentTypeObject?.toHeaderValueString())
+        .toBe('application/ld+json; profile="https://www.w3.org/ns/lws/v1"');
       expect(JSON.parse(await readableToString(result.data!))).toEqual({
         '@context': [ 'https://www.w3.org/ns/lws/v1' ],
         type: WEBHOOK_SUBSCRIPTION,
@@ -262,7 +263,8 @@ describe('A LwsSubscriptionHttpHandler', (): void => {
     it('returns the subscriptions of the agent.', async(): Promise<void> => {
       const result = await handler.handle({ request, response, operation });
       expect(result.statusCode).toBe(200);
-      expect(result.metadata?.contentType).toBe('application/lws+json');
+      expect(result.metadata?.contentTypeObject?.toHeaderValueString())
+        .toBe('application/ld+json; profile="https://www.w3.org/ns/lws/v1"');
       expect(result.metadata?.getAll(RDF.terms.type)).toEqualRdfTermArray([ LWS.terms.Container ]);
       expect(JSON.parse(await readableToString(result.data!))).toEqual({
         '@context': [ 'https://www.w3.org/ns/lws/v1' ],
@@ -278,7 +280,8 @@ describe('A LwsSubscriptionHttpHandler', (): void => {
       const result = await handler.handle({ request, response, operation });
       expect(result.statusCode).toBe(200);
       expect(result.data).toBeUndefined();
-      expect(result.metadata?.contentType).toBe('application/lws+json');
+      expect(result.metadata?.contentTypeObject?.toHeaderValueString())
+        .toBe('application/ld+json; profile="https://www.w3.org/ns/lws/v1"');
       expect(result.metadata?.getAll(RDF.terms.type)).toEqualRdfTermArray([ LWS.terms.Container ]);
     });
 

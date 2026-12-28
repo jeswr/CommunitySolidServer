@@ -145,17 +145,40 @@ describe('An LwsTokenHttpHandler', (): void => {
     expect(verifier.handleSafe).toHaveBeenCalledTimes(0);
   });
 
-  it('rejects resources that are not storages on this server.', async(): Promise<void> => {
+  it('issues an access token for the storage that contains the resource.', async(): Promise<void> => {
+    params.resource = `${storage}notes/new`;
+    await expect(handle()).resolves.toEqual(expect.objectContaining({ access_token: 'access-token' }));
+    expect(storageStrategy.getStorageIdentifier).toHaveBeenLastCalledWith({ path: `${storage}notes/new` });
+    expect(resourceSet.hasResource).toHaveBeenLastCalledWith({ path: storage });
+    expect(issuer.issue).toHaveBeenLastCalledWith(subject.subject, subject.client, storage);
+  });
+
+  it('issues access tokens for services that are not part of a storage.', async(): Promise<void> => {
+    handler = new LwsTokenHttpHandler({
+      issuer,
+      verifier,
+      storageStrategy,
+      resourceSet,
+      servicePaths: [ '.notifications/lws/' ],
+    });
+    params.resource = 'https://as.example/.notifications/lws/abc';
+    await expect(handle()).resolves.toEqual(expect.objectContaining({ access_token: 'access-token' }));
+    expect(issuer.issue)
+      .toHaveBeenLastCalledWith(subject.subject, subject.client, 'https://as.example/.notifications/lws/');
+    expect(storageStrategy.getStorageIdentifier).toHaveBeenCalledTimes(0);
+  });
+
+  it('rejects resources that are not in a storage on this server.', async(): Promise<void> => {
     const expected = {
       error: 'invalid_target',
-      error_description: `${storage} is not a storage known to this authorization server.`,
+      error_description: `${storage} is not part of a storage known to this authorization server.`,
     };
     storageStrategy.getStorageIdentifier.mockRejectedValueOnce(new Error('not here'));
     await expect(handle()).resolves.toEqual(expected);
     expectHeaders(400);
 
     response = createResponse();
-    storageStrategy.getStorageIdentifier.mockResolvedValueOnce({ path: 'https://storage.example/' });
+    storageStrategy.getStorageIdentifier.mockResolvedValueOnce({ path: 'https://storage.example/bob/' });
     await expect(handle()).resolves.toEqual(expected);
 
     response = createResponse();

@@ -6,6 +6,7 @@ import type { TargetExtractor } from '../http/input/identifier/TargetExtractor';
 import { RepresentationMetadata } from '../http/representation/RepresentationMetadata';
 import { ASYMMETRIC_ALGORITHMS } from '../identity/lws/JwtCredentialUtil';
 import type { LwsAccessTokenIssuer } from '../identity/lws/LwsAccessTokenIssuer';
+import { findServiceUrl, getServiceUrls } from '../identity/lws/LwsServiceUtil';
 import type { StorageLocationStrategy } from '../server/description/StorageLocationStrategy';
 import type { HttpRequest } from '../server/HttpRequest';
 import { createErrorMessage } from '../util/errors/ErrorUtil';
@@ -13,7 +14,7 @@ import { NotImplementedHttpError } from '../util/errors/NotImplementedHttpError'
 import { UnauthorizedHttpError } from '../util/errors/UnauthorizedHttpError';
 import { matchesAuthorizationScheme } from '../util/HeaderUtil';
 import { isJsonObject } from '../util/JsonMergePatch';
-import { joinUrl, trimTrailingSlashes } from '../util/PathUtil';
+import { trimTrailingSlashes } from '../util/PathUtil';
 import { SOLID_ERROR } from '../util/Vocabularies';
 import type { Credentials } from './Credentials';
 import { CredentialsExtractor } from './CredentialsExtractor';
@@ -53,8 +54,8 @@ export interface LwsAccessTokenExtractorArgs {
   /**
    * Paths, relative to the base URL, of server-wide LWS services that are not part of a storage,
    * such as the subscription endpoint of the notification service.
-   * Requests to them accept an access token for any storage on this server.
-   * The service is then responsible for only allowing operations on that storage,
+   * Requests to them accept an access token for the service itself, or for any storage on this server.
+   * In the latter case the service is responsible for only allowing operations on that storage,
    * which is available as the `storage` field of the credentials.
    */
   servicePaths?: string[];
@@ -94,9 +95,7 @@ export class LwsAccessTokenExtractor extends CredentialsExtractor {
     this.trustedIssuers = args.trustedIssuers ?? [];
     this.skipWebIdTokens = args.skipWebIdTokens ?? false;
     this.clockTolerance = args.clockTolerance ?? 60;
-    this.serviceUrls = args.baseUrl ?
-        (args.servicePaths ?? []).map((path): string => joinUrl(args.baseUrl!, path)) :
-        [];
+    this.serviceUrls = getServiceUrls(args.baseUrl, args.servicePaths);
   }
 
   public async canHandle({ headers: { authorization }}: HttpRequest): Promise<void> {
@@ -134,19 +133,22 @@ export class LwsAccessTokenExtractor extends CredentialsExtractor {
       throw this.createError('The audience of an LWS access token needs to contain exactly one value.');
     }
     const target = await this.targetExtractor.handleSafe({ request });
-    // Server-wide services accept tokens for any storage on this server.
+    // Server-wide services accept tokens for the service itself, and for any storage on this server.
     // They are checked first, as some storage strategies, such as the pod strategy,
     // derive a storage from the URL of any resource.
-    const valid = this.serviceUrls.some((url): boolean => target.path.startsWith(url)) ?
-      await this.findStorage(audiences[0]) === audiences[0] :
-      audiences[0] === await this.findStorage(target.path);
+    const service = findServiceUrl(target.path, this.serviceUrls);
+    const isServiceToken = typeof service === 'string' && audiences[0] === service;
+    const valid = isServiceToken || audiences[0] === await this.findStorage(service ? audiences[0] : target.path);
     if (!valid) {
       throw this.createError(`The LWS access token is not intended for the storage containing ${target.path}.`);
     }
 
     const { sub, client_id: clientId, iss } = payload;
     this.logger.info(`Verified LWS access token. Agent: ${sub}, client: ${String(clientId)}, issuer: ${iss}`);
-    const credentials: Credentials = { agent: { webId: sub! }, issuer: { url: iss! }, storage: { path: audiences[0] }};
+    const credentials: Credentials = { agent: { webId: sub! }, issuer: { url: iss! }};
+    if (!isServiceToken) {
+      credentials.storage = { path: audiences[0] };
+    }
     if (typeof clientId === 'string') {
       credentials.client = { clientId };
     }

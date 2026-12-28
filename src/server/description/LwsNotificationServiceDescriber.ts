@@ -5,6 +5,11 @@ import type { LwsStorageDescriberInput } from './LwsStorageDescriber';
 import { LwsStorageDescriber } from './LwsStorageDescriber';
 
 /**
+ * The URI that identifies the LWS 1.0 Notification Suite: Webhooks.
+ */
+export const LWS_WEBHOOK_SPECIFICATION = 'https://www.w3.org/TR/lws10-notifications-webhook/';
+
+/**
  * Adds the notification service of the LWS 1.0 Notification Suite: Webhooks to an LWS storage description.
  *
  * If a signer is provided, its public key is added as a verification method,
@@ -31,6 +36,7 @@ export class LwsNotificationServiceDescriber extends LwsStorageDescriber {
       type: 'NotificationService',
       serviceEndpoint: this.endpoint,
       subscriptionType: [ 'WebhookSubscription' ],
+      conformsTo: [ LWS_WEBHOOK_SPECIFICATION ],
     });
 
     if (this.signer) {

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { getLoggerFor } from 'global-logger-factory';
-import type { ResourceIdentifier } from '../../http/representation/ResourceIdentifier';
 import type { StorageLocationStrategy } from '../../server/description/StorageLocationStrategy';
 import type { HttpHandlerInput } from '../../server/HttpHandler';
 import { HttpHandler } from '../../server/HttpHandler';
@@ -14,6 +13,7 @@ import { joinUrl } from '../../util/PathUtil';
 import { readableToString } from '../../util/StreamUtil';
 import { verifyDpopProof } from './DpopUtil';
 import type { LwsAccessTokenIssuer } from './LwsAccessTokenIssuer';
+import { findServiceUrl, getServiceUrls } from './LwsServiceUtil';
 import type { SubjectTokenVerifier } from './SubjectTokenVerifier';
 
 /**
@@ -46,7 +46,7 @@ export interface LwsTokenHttpHandlerArgs {
    */
   verifier: SubjectTokenVerifier;
   /**
-   * Used to verify that the requested resource is a storage on this server.
+   * Used to find the storage that contains the requested resource.
    */
   storageStrategy: StorageLocationStrategy;
   /**
@@ -58,6 +58,12 @@ export interface LwsTokenHttpHandlerArgs {
    * Used to verify the `htu` claim of DPoP proofs. Defaults to `.well-known/lws/token`.
    */
   tokenPath?: string;
+  /**
+   * Paths, relative to the authorization server identifier, of server-wide LWS services
+   * that are not part of a storage, such as the subscription endpoint of the notification service.
+   * Every such service is its own realm.
+   */
+  servicePaths?: string[];
 }
 
 /**
@@ -65,11 +71,12 @@ export interface LwsTokenHttpHandlerArgs {
  *
  * Supports the OAuth 2.0 Token Exchange grant type (RFC 8693) as described in LWS, §Token Exchange:
  * a client presents a subject token, such as an authentication credential,
- * and receives an access token for the storage identified by the `resource` parameter.
+ * and receives an access token for the realm of the resource identified by the `resource` parameter.
+ * The realm of a resource is the storage that contains it.
  *
- * Only storages hosted by this server are accepted as resource:
- * "The authorization server MUST reject any request in which the resource parameter identifies
- * an unknown or untrusted storage."
+ * Only resources in storages hosted by this server are accepted:
+ * "The authorization server MUST reject any request in which the resource parameter identifies a resource
+ * that does not belong to a realm for which it issues access tokens, using the invalid_target error code".
  *
  * Errors are returned as described in Section 5.2 of RFC 6749.
  *
@@ -86,6 +93,7 @@ export class LwsTokenHttpHandler extends HttpHandler {
   private readonly storageStrategy: StorageLocationStrategy;
   private readonly resourceSet: ResourceSet;
   private readonly tokenEndpoint: string;
+  private readonly serviceUrls: string[];
 
   public constructor(args: LwsTokenHttpHandlerArgs) {
     super();
@@ -94,6 +102,7 @@ export class LwsTokenHttpHandler extends HttpHandler {
     this.storageStrategy = args.storageStrategy;
     this.resourceSet = args.resourceSet;
     this.tokenEndpoint = joinUrl(this.issuer.issuer, args.tokenPath ?? '.well-known/lws/token');
+    this.serviceUrls = getServiceUrls(this.issuer.issuer, args.servicePaths);
   }
 
   public async handle({ request, response }: HttpHandlerInput): Promise<void> {
@@ -127,7 +136,7 @@ export class LwsTokenHttpHandler extends HttpHandler {
     const resource = this.getParameter(params, 'resource');
     const token = this.getParameter(params, 'subject_token');
     const tokenType = this.getParameter(params, 'subject_token_type');
-    await this.verifyStorage(resource);
+    const realm = await this.findRealm(resource);
 
     let subject: Awaited<ReturnType<SubjectTokenVerifier['handle']>>;
     try {
@@ -139,8 +148,8 @@ export class LwsTokenHttpHandler extends HttpHandler {
       throw new OAuthError('invalid_request', `Invalid subject token: ${createErrorMessage(error)}`);
     }
 
-    const accessToken = await this.issuer.issue(subject.subject, subject.client, resource);
-    this.logger.info(`Issued an access token for ${resource} to ${subject.subject} using client ${subject.client}`);
+    const accessToken = await this.issuer.issue(subject.subject, subject.client, realm);
+    this.logger.info(`Issued an access token for ${realm} to ${subject.subject} using client ${subject.client}`);
     return {
       access_token: accessToken,
       issued_token_type: 'urn:ietf:params:oauth:token-type:access_token',
@@ -179,20 +188,24 @@ export class LwsTokenHttpHandler extends HttpHandler {
   }
 
   /**
-   * Verifies the given URI identifies an existing storage on this server.
+   * Finds the realm of the given resource, which is the audience of its access tokens.
+   * The resource itself does not need to exist, as clients also need a token to create it.
    */
-  private async verifyStorage(resource: string): Promise<void> {
-    const identifier: ResourceIdentifier = { path: resource };
-    let valid = false;
+  private async findRealm(resource: string): Promise<string> {
+    const service = findServiceUrl(resource, this.serviceUrls);
+    if (service) {
+      return service;
+    }
     try {
-      const storage = await this.storageStrategy.getStorageIdentifier(identifier);
-      valid = storage.path === resource && await this.resourceSet.hasResource(storage);
+      const storage = await this.storageStrategy.getStorageIdentifier({ path: resource });
+      if (resource.startsWith(storage.path) && await this.resourceSet.hasResource(storage)) {
+        return storage.path;
+      }
     } catch {
       // Not a resource on this server
     }
-    if (!valid) {
-      throw new OAuthError('invalid_target', `${resource} is not a storage known to this authorization server.`);
-    }
+    const message = `${resource} is not part of a storage known to this authorization server.`;
+    throw new OAuthError('invalid_target', message);
   }
 
   private writeJson(response: HttpResponse, status: number, body: Record<string, unknown>): void {

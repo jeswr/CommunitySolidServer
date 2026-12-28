@@ -4,7 +4,12 @@ import type { LwsNotificationSender } from '../../../server/notifications/lws/Lw
 import { createLwsActivity } from '../../../server/notifications/lws/LwsNotificationSender';
 import type { AccessDocument } from '../../../authorization/lws/AccessGrantUtil';
 import { validateAccessDocument } from '../../../authorization/lws/AccessGrantUtil';
-import { APPLICATION_JSON, APPLICATION_LD_JSON, APPLICATION_LWS_JSON } from '../../../util/ContentTypes';
+import {
+  APPLICATION_JSON,
+  APPLICATION_LD_JSON,
+  APPLICATION_LD_JSON_LWS,
+  APPLICATION_LWS_JSON,
+} from '../../../util/ContentTypes';
 import { BadRequestHttpError } from '../../../util/errors/BadRequestHttpError';
 import { createErrorMessage } from '../../../util/errors/ErrorUtil';
 import { MethodNotAllowedHttpError } from '../../../util/errors/MethodNotAllowedHttpError';
@@ -110,7 +115,7 @@ export class AccessDocumentOperationHandler extends OperationHandler {
 
     const contentType = operation.body.metadata.contentType;
     if (!contentType || !JSON_TYPES.has(contentType)) {
-      throw new UnsupportedMediaTypeHttpError(`${match.type} resources need to be ${APPLICATION_LWS_JSON}.`);
+      throw new UnsupportedMediaTypeHttpError(`${match.type} resources need to be ${APPLICATION_LD_JSON_LWS}.`);
     }
     const text = await readableToString(operation.body.data);
     let json: unknown;

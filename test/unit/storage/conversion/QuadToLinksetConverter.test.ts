@@ -47,6 +47,8 @@ describe('A QuadToLinksetConverter', (): void => {
       linkset: [{
         anchor: subject,
         type: [{ href: 'http://example.com/Type' }, { href: LWS.DataResource }],
+        linkset: [{ href: identifier.path }],
+        describedby: [{ href: identifier.path }],
         up: [{ href: 'http://test.com/' }],
       }],
     });

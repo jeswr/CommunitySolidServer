@@ -12,6 +12,11 @@ import { NotImplementedHttpError } from '../../../../src/util/errors/NotImplemen
 import { readableToString } from '../../../../src/util/StreamUtil';
 
 describe('A LwsStorageDescriptionHandler', (): void => {
+  const storageRoot = {
+    type: 'StorageRoot',
+    serviceEndpoint: 'http://example.com/alice/',
+    conformsTo: [ 'https://www.w3.org/TR/lws10-core/' ],
+  };
   const request: HttpRequest = {} as any;
   const response: HttpResponse = {} as any;
   const storage = { path: 'http://example.com/alice/' };
@@ -59,12 +64,17 @@ describe('A LwsStorageDescriptionHandler', (): void => {
     });
 
     it('accepts requests that explicitly prefer the storage description.', async(): Promise<void> => {
-      operation.preferences = { type: { 'application/lws+cid': 1, 'text/turtle': 0.5, '*/*': 0.1 }};
+      operation.preferences = { type: { 'application/cid': 1, 'text/turtle': 0.5, '*/*': 0.1 }};
       await expect(handler.canHandle({ request, response, operation })).resolves.toBeUndefined();
     });
 
     it('accepts requests with an equally weighted other type.', async(): Promise<void> => {
-      operation.preferences = { type: { 'application/lws+cid': 1, 'text/turtle': 1 }};
+      operation.preferences = { type: { 'application/cid': 1, 'text/turtle': 1 }};
+      await expect(handler.canHandle({ request, response, operation })).resolves.toBeUndefined();
+    });
+
+    it('accepts requests that explicitly prefer the media type of earlier drafts.', async(): Promise<void> => {
+      operation.preferences = { type: { 'application/lws+cid': 1, 'text/turtle': 0.5 }};
       await expect(handler.canHandle({ request, response, operation })).resolves.toBeUndefined();
     });
 
@@ -73,13 +83,13 @@ describe('A LwsStorageDescriptionHandler', (): void => {
       await expect(handler.canHandle({ request, response, operation }))
         .rejects.toThrow('The request does not prefer the storage description.');
 
-      operation.preferences = { type: { 'application/lws+cid': 0, '*/*': 1 }};
+      operation.preferences = { type: { 'application/cid': 0, '*/*': 1 }};
       await expect(handler.canHandle({ request, response, operation }))
         .rejects.toThrow('The request does not prefer the storage description.');
     });
 
     it('rejects requests that prefer a different explicit type.', async(): Promise<void> => {
-      operation.preferences = { type: { 'application/lws+cid': 0.5, 'text/turtle': 1 }};
+      operation.preferences = { type: { 'application/cid': 0.5, 'text/turtle': 1 }};
       await expect(handler.canHandle({ request, response, operation }))
         .rejects.toThrow('The request does not prefer the storage description.');
 
@@ -102,7 +112,7 @@ describe('A LwsStorageDescriptionHandler', (): void => {
       await expect(handler.canHandle({ request, response, operation }))
         .rejects.toThrow('The request does not prefer the storage description.');
 
-      operation.preferences = { type: { 'application/lws+cid': 1, '*/*': 0.5 }};
+      operation.preferences = { type: { 'application/cid': 1, '*/*': 0.5 }};
       await expect(handler.canHandle({ request, response, operation })).resolves.toBeUndefined();
     });
 
@@ -131,14 +141,24 @@ describe('A LwsStorageDescriptionHandler', (): void => {
     it('returns the storage description.', async(): Promise<void> => {
       const result = await handler.handle({ request, response, operation });
       expect(result.statusCode).toBe(200);
-      expect(result.metadata?.contentType).toBe('application/lws+cid');
+      expect(result.metadata?.contentType).toBe('application/cid');
       expect(result.metadata?.identifier.value).toBe(storage.path);
       expect(JSON.parse(await readableToString(result.data!))).toEqual({
         '@context': [ 'https://www.w3.org/ns/cid/v1', 'https://www.w3.org/ns/lws/v1' ],
         id: storage.path,
         type: 'Storage',
-        service: [{ type: 'StorageRoot', serviceEndpoint: storage.path }],
+        service: [ storageRoot ],
       });
+    });
+
+    it('uses the media type of earlier drafts if it is preferred.', async(): Promise<void> => {
+      operation.preferences = { type: { 'application/lws+cid': 1, '*/*': 0.5 }};
+      let result = await handler.handle({ request, response, operation });
+      expect(result.metadata?.contentType).toBe('application/lws+cid');
+
+      operation.preferences = { type: { 'application/lws+cid': 1, 'application/cid': 1 }};
+      result = await handler.handle({ request, response, operation });
+      expect(result.metadata?.contentType).toBe('application/cid');
     });
 
     it('includes the configured services and capabilities.', async(): Promise<void> => {
@@ -157,7 +177,7 @@ describe('A LwsStorageDescriptionHandler', (): void => {
         id: storage.path,
         type: 'Storage',
         service: [
-          { type: 'StorageRoot', serviceEndpoint: storage.path },
+          storageRoot,
           { type: 'Relative', serviceEndpoint: 'http://example.com/alice/notifications/' },
           { type: 'Absolute', serviceEndpoint: 'http://other.example.com/endpoint' },
           { type: [ 'NoEndpoint', 'Other' ], extra: true },
@@ -184,7 +204,7 @@ describe('A LwsStorageDescriptionHandler', (): void => {
         id: storage.path,
         type: 'Storage',
         service: [
-          { type: 'StorageRoot', serviceEndpoint: storage.path },
+          storageRoot,
           { type: 'Extra', serviceEndpoint: 'http://example.com/extra' },
         ],
         verificationMethod: [{ id: 'key' }],
@@ -206,7 +226,7 @@ describe('A LwsStorageDescriptionHandler', (): void => {
       operation.method = 'HEAD';
       const result = await handler.handle({ request, response, operation });
       expect(result.statusCode).toBe(200);
-      expect(result.metadata?.contentType).toBe('application/lws+cid');
+      expect(result.metadata?.contentType).toBe('application/cid');
       expect(result.data).toBeUndefined();
     });
   });

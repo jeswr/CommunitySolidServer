@@ -54,6 +54,7 @@ export const JSON_LD = createVocabulary(
 export const LDP = createVocabulary(
   'http://www.w3.org/ns/ldp#',
   'contains',
+  'inbox',
 
   'BasicContainer',
   'Container',
@@ -63,6 +64,7 @@ export const LDP = createVocabulary(
 export const LWS = createVocabulary(
   'https://www.w3.org/ns/lws#',
   'items',
+  'representations',
   'storage',
   'totalItems',
 

@@ -166,7 +166,7 @@ describe('An AccessDocumentOperationHandler', (): void => {
     post(grants, JSON.stringify(document), 'text/turtle');
     await expect(handler.handle({ operation })).rejects.toThrow(UnsupportedMediaTypeHttpError);
     await expect(handler.handle({ operation })).rejects
-      .toThrow('AccessGrant resources need to be application/lws+json.');
+      .toThrow('AccessGrant resources need to be application/ld+json; profile="https://www.w3.org/ns/lws/v1".');
 
     post(grants, JSON.stringify(document));
     await expect(handler.handle({ operation })).rejects.toThrow(UnsupportedMediaTypeHttpError);

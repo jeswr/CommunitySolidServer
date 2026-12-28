@@ -13,6 +13,7 @@ describe('A LwsNotificationServiceDescriber', (): void => {
     type: 'NotificationService',
     serviceEndpoint: 'http://example.com/.notifications/lws/',
     subscriptionType: [ 'WebhookSubscription' ],
+    conformsTo: [ 'https://www.w3.org/TR/lws10-notifications-webhook/' ],
   };
   let description: LwsStorageDescriberInput['description'];
   let signer: jest.Mocked<HttpMessageSigner>;

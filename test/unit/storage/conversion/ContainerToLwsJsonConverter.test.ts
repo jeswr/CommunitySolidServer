@@ -157,10 +157,10 @@ describe('A ContainerToLwsJsonConverter', (): void => {
         totalItems: 5,
         items: [
           { id: `${c}a/`, type: 'Container', modified: '2024-01-02T03:04:05.000Z' },
-          { id: `${c}b`, type: 'DataResource', format: 'text/turtle', size: 123 },
-          { id: `${c}c`, type: 'DataResource', format: 'text/html' },
-          { id: `${c}d`, type: 'DataResource', format: 'application/octet-stream' },
-          { id: `${c}e`, type: 'DataResource', format: 'application/octet-stream' },
+          { id: `${c}b`, type: 'DataResource', representations: [{ format: 'text/turtle', size: 123 }]},
+          { id: `${c}c`, type: 'DataResource', representations: [{ format: 'text/html' }]},
+          { id: `${c}d`, type: 'DataResource', representations: [{ format: 'application/octet-stream' }]},
+          { id: `${c}e`, type: 'DataResource', representations: [{ format: 'application/octet-stream' }]},
         ],
       });
     });
@@ -171,7 +171,8 @@ describe('A ContainerToLwsJsonConverter', (): void => {
         representation,
         preferences: { type: { 'application/ld+json': 1, 'application/lws+json': 0.5 }},
       });
-      expect(result.metadata.contentType).toBe('application/ld+json');
+      expect(result.metadata.contentTypeObject?.toHeaderValueString())
+        .toBe(`application/ld+json; profile="${LWS_PROFILE}"`);
       expect(JSON.parse(await readableToString(result.data))).toEqual({
         '@context': LWS_CONTEXT,
         id: container.path,
@@ -181,13 +182,14 @@ describe('A ContainerToLwsJsonConverter', (): void => {
       });
     });
 
-    it('defaults to the LWS content type if no type matches.', async(): Promise<void> => {
+    it('defaults to JSON-LD with the LWS profile if no type matches.', async(): Promise<void> => {
       const result = await converter.handle({
         identifier: container,
         representation,
         preferences: { type: { 'text/html': 1 }},
       });
-      expect(result.metadata.contentType).toBe('application/lws+json');
+      expect(result.metadata.contentTypeObject?.toHeaderValueString())
+        .toBe(`application/ld+json; profile="${LWS_PROFILE}"`);
     });
   });
 
@@ -250,8 +252,9 @@ describe('A ContainerToLwsJsonConverter', (): void => {
         DF.quad(DF.namedNode(`${c}a/`), RDF.terms.type, LWS.terms.Container),
         DF.quad(DF.namedNode(`${c}b`), RDF.terms.type, LWS.terms.DataResource),
         DF.quad(DF.namedNode(`${c}b`), DC.terms.modified, DF.literal('2024-01-02T03:04:06.000Z', XSD.terms.dateTime)),
-        DF.quad(DF.namedNode(`${c}b`), DC.terms.format, DF.literal('text/turtle')),
-        DF.quad(DF.namedNode(`${c}b`), SCHEMA.terms.size, DF.literal('123', XSD.terms.long)),
+        DF.quad(DF.namedNode(`${c}b`), LWS.terms.representations, DF.blankNode('b')),
+        DF.quad(DF.blankNode('b'), DC.terms.format, DF.literal('text/turtle')),
+        DF.quad(DF.blankNode('b'), SCHEMA.terms.size, DF.literal('123', XSD.terms.long)),
       ]);
     });
 
@@ -267,7 +270,8 @@ describe('A ContainerToLwsJsonConverter', (): void => {
         DF.quad(DF.namedNode(c), LWS.terms.totalItems, DF.literal('1', XSD.terms.integer)),
         DF.quad(DF.namedNode(c), LWS.terms.items, DF.namedNode(`${c}b`)),
         DF.quad(DF.namedNode(`${c}b`), RDF.terms.type, LWS.terms.DataResource),
-        DF.quad(DF.namedNode(`${c}b`), DC.terms.format, DF.literal('application/octet-stream')),
+        DF.quad(DF.namedNode(`${c}b`), LWS.terms.representations, DF.blankNode('b')),
+        DF.quad(DF.blankNode('b'), DC.terms.format, DF.literal('application/octet-stream')),
       ]);
     });
 
@@ -293,7 +297,7 @@ describe('A ContainerToLwsJsonConverter', (): void => {
         preferences: profiled('application/n-triples'),
       });
       expect(result.metadata.contentType).toBe('application/n-triples');
-      expect(new Parser({ format: 'N-Triples' }).parse(await readableToString(result.data))).toHaveLength(9);
+      expect(new Parser({ format: 'N-Triples' }).parse(await readableToString(result.data))).toHaveLength(10);
     });
   });
 

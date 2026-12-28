@@ -9,6 +9,7 @@
     "css:config/ldp/metadata-parser/parsers/cookie.json",
     "css:config/ldp/metadata-parser/parsers/link.json",
     "css:config/ldp/metadata-parser/parsers/lws-container-type.json",
+    "css:config/ldp/metadata-parser/parsers/lws-link.json",
     "css:config/ldp/metadata-parser/parsers/plain-json-ld-filter.json",
     "css:config/ldp/metadata-parser/parsers/slug.json"
   ],
@@ -24,6 +25,7 @@
         { "@id": "urn:solid-server:default:ContentTypeParser" },
         { "@id": "urn:solid-server:default:LinkRelParser" },
         { "@id": "urn:solid-server:default:LwsContainerTypeParser" },
+        { "@id": "urn:solid-server:default:LwsLinkParser" },
         { "@id": "urn:solid-server:default:PlainJsonLdFilter" },
         { "@id": "urn:solid-server:default:SlugParser" }
       ]

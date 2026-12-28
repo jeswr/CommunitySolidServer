@@ -35,7 +35,6 @@
             { "@id": "urn:solid-server:default:ContainerToTemplateConverter" },
             { "@id": "urn:solid-server:default:ErrorToProblemJsonConverter" },
             { "@id": "urn:solid-server:default:ErrorToJsonConverter" },
-            { "@id": "urn:solid-server:default:ErrorToQuadConverter" },
             { "@id": "urn:solid-server:default:ErrorToTemplateConverter" },
             { "@id": "urn:solid-server:default:MarkdownToHtmlConverter" },
             { "@id": "urn:solid-server:default:FormToJsonConverter" }

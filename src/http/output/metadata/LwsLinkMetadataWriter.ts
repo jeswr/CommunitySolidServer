@@ -2,9 +2,10 @@ import { getLoggerFor } from 'global-logger-factory';
 import { PAGINATION_RELATIONS } from '../../../storage/conversion/ContainerToLwsJsonConverter';
 import type { StorageLocationStrategy } from '../../../server/description/StorageLocationStrategy';
 import type { HttpResponse } from '../../../server/HttpResponse';
-import { APPLICATION_LINKSET_JSON, APPLICATION_LWS_CID } from '../../../util/ContentTypes';
+import { APPLICATION_CID, APPLICATION_LINKSET_JSON, APPLICATION_LWS_CID } from '../../../util/ContentTypes';
 import { addHeader } from '../../../util/HeaderUtil';
 import type { IdentifierStrategy } from '../../../util/identifiers/IdentifierStrategy';
+import { isServerManagedRelation, quadToLink } from '../../../util/LinksetUtil';
 import { isContainerIdentifier } from '../../../util/PathUtil';
 import { LDP, LWS, RDF, SOLID_ERROR, SOLID_HTTP } from '../../../util/Vocabularies';
 import type { AuxiliaryStrategy } from '../../auxiliary/AuxiliaryStrategy';
@@ -20,6 +21,7 @@ import { MetadataWriter } from './MetadataWriter';
  *  * `rel="up"`, pointing to the parent container, unless the resource is a storage root.
  *  * `rel="type"`, with value `lws:Container` or `lws:DataResource`.
  *  * `rel="linkset"`, pointing to the linkset resource of the resource.
+ *  * All links that were added to the linkset of the resource by clients.
  *  * `rel="first"`, `rel="last"`, `rel="prev"`, and `rel="next"` for paginated container listings.
  *
  * Auxiliary resources only receive the storage link as they are not part of the containment hierarchy.
@@ -34,31 +36,37 @@ export class LwsLinkMetadataWriter extends MetadataWriter {
   private readonly identifierStrategy: IdentifierStrategy;
   private readonly auxiliaryStrategy: AuxiliaryStrategy;
   private readonly linksetStrategy: AuxiliaryStrategy;
+  private readonly maxLinkLength: number;
 
   /**
    * @param storageStrategy - Used to find the storage a resource belongs to.
    * @param identifierStrategy - Used to find the parent container of a resource.
    * @param auxiliaryStrategy - Used to determine if a resource is an auxiliary resource.
    * @param linksetStrategy - Used to determine the identifier of the linkset resource.
+   * @param maxLinkLength - The maximum combined length of the headers for links added by clients.
+   *                        HTTP clients reject responses with too many headers, so additional links are only
+   *                        available in the linkset. Defaults to 8192.
    */
   public constructor(
     storageStrategy: StorageLocationStrategy,
     identifierStrategy: IdentifierStrategy,
     auxiliaryStrategy: AuxiliaryStrategy,
     linksetStrategy: AuxiliaryStrategy,
+    maxLinkLength = 8192,
   ) {
     super();
     this.storageStrategy = storageStrategy;
     this.identifierStrategy = identifierStrategy;
     this.auxiliaryStrategy = auxiliaryStrategy;
     this.linksetStrategy = linksetStrategy;
+    this.maxLinkLength = maxLinkLength;
   }
 
   public async handle({ response, metadata }: { response: HttpResponse; metadata: RepresentationMetadata }):
   Promise<void> {
     let identifier: ResourceIdentifier | undefined;
     let fullLinks = true;
-    if (metadata.contentType === APPLICATION_LWS_CID) {
+    if (metadata.contentType === APPLICATION_CID || metadata.contentType === APPLICATION_LWS_CID) {
       // The storage description only needs the storage link
       identifier = { path: metadata.identifier.value };
       fullLinks = false;
@@ -107,11 +115,39 @@ export class LwsLinkMetadataWriter extends MetadataWriter {
     const linkset = this.linksetStrategy.getAuxiliaryIdentifier(identifier);
     addHeader(response, 'Link', `<${linkset.path}>; rel="linkset"; type="${APPLICATION_LINKSET_JSON}"`);
 
+    this.addClientLinks(response, identifier, metadata);
+
     // Pagination links of paginated container listings
     for (const [ rel, predicate ] of Object.entries(PAGINATION_RELATIONS)) {
       for (const page of metadata.getAll(predicate)) {
         addHeader(response, 'Link', `<${page.value}>; rel="${rel}"`);
       }
+    }
+  }
+
+  /**
+   * Adds the links that clients added to the linkset of the resource.
+   * LWS, §Read Resource: "All responses MUST include all the links described in the associated linkset resource,
+   * as HTTP Link headers."
+   */
+  private addClientLinks(response: HttpResponse, identifier: ResourceIdentifier, metadata: RepresentationMetadata):
+  void {
+    const pagination = new Set(Object.values(PAGINATION_RELATIONS).map((term): string => term.value));
+    let length = 0;
+    for (const quad of metadata.quads(identifier.path)) {
+      const link = quadToLink(quad);
+      // The inbox has its own metadata writer, and quads in a named graph only describe this response
+      if (!link || quad.graph.termType !== 'DefaultGraph' || pagination.has(quad.predicate.value) ||
+        link.rel === LDP.inbox || isServerManagedRelation(link.rel)) {
+        continue;
+      }
+      const header = `<${link.href}>; rel="${link.rel}"`;
+      length += header.length;
+      if (length > this.maxLinkLength) {
+        this.logger.warn(`Not all links of ${identifier.path} fit in the response headers.`);
+        return;
+      }
+      addHeader(response, 'Link', header);
     }
   }
 

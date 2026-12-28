@@ -7,12 +7,24 @@ import type { ValuePreferences } from '../../http/representation/RepresentationP
 import type { ResourceIdentifier } from '../../http/representation/ResourceIdentifier';
 import type { ResourceSet } from '../../storage/ResourceSet';
 import { getTypeWeight } from '../../storage/conversion/ConversionUtil';
-import { APPLICATION_LWS_CID } from '../../util/ContentTypes';
+import { APPLICATION_CID, APPLICATION_LWS_CID } from '../../util/ContentTypes';
 import { NotImplementedHttpError } from '../../util/errors/NotImplementedHttpError';
 import type { OperationHttpHandlerInput } from '../OperationHttpHandler';
 import { OperationHttpHandler } from '../OperationHttpHandler';
 import type { LwsStorageDescriber, LwsStorageDescriberInput } from './LwsStorageDescriber';
 import type { StorageLocationStrategy } from './StorageLocationStrategy';
+
+/**
+ * The URI that identifies the version of the LWS specification implemented by this server.
+ */
+export const LWS_CORE_SPECIFICATION = 'https://www.w3.org/TR/lws10-core/';
+
+/**
+ * The media types of a storage description.
+ * `application/lws+cid` was used by the drafts before 23 November 2026,
+ * and is still supported for clients that explicitly request it.
+ */
+const DESCRIPTION_TYPES = [ APPLICATION_CID, APPLICATION_LWS_CID ];
 
 /**
  * A service or capability entry in an LWS storage description.
@@ -56,11 +68,11 @@ export interface LwsStorageDescriptionHandlerArgs {
  *
  * In this implementation, the storage URI is the URI of the storage root container,
  * which is allowed by LWS, §Logical Resource Organization: "Storage MAY function as a root container".
- * Content negotiation determines whether a request receives the storage description (`application/lws+cid`)
+ * Content negotiation determines whether a request receives the storage description (`application/cid`)
  * or a representation of the root container.
  *
  * LWS, §Discovery and Binding: "Requests for the storage URI MUST return a document that conforms to
- * the storage description resource data model with a media type of `application/lws+cid`,
+ * the storage description resource data model with a media type of `application/cid`,
  * unless content negotiation requires a different format."
  *
  * The storage description is public, so clients can always discover the services of a storage.
@@ -99,12 +111,12 @@ export class LwsStorageDescriptionHandler extends OperationHttpHandler {
     }
   }
 
-  public async handle({ operation: { method, target }}: OperationHttpHandlerInput):
+  public async handle({ operation: { method, target, preferences }}: OperationHttpHandlerInput):
   Promise<ResponseDescription> {
     const representation = new BasicRepresentation(
       JSON.stringify(await this.describe(target)),
       target,
-      APPLICATION_LWS_CID,
+      this.getDescriptionType(preferences.type).type,
     );
     if (method === 'HEAD') {
       representation.data.destroy();
@@ -118,7 +130,7 @@ export class LwsStorageDescriptionHandler extends OperationHttpHandler {
    */
   protected async describe(storage: ResourceIdentifier): Promise<Record<string, unknown>> {
     const services: LwsStorageEntry[] = [
-      { type: 'StorageRoot', serviceEndpoint: storage.path },
+      { type: 'StorageRoot', serviceEndpoint: storage.path, conformsTo: [ LWS_CORE_SPECIFICATION ]},
       ...this.services.map((service): LwsStorageEntry => this.resolveEndpoint(service, storage)),
     ];
     const description: LwsStorageDescriberInput['description'] = {
@@ -151,17 +163,28 @@ export class LwsStorageDescriptionHandler extends OperationHttpHandler {
     if (!preferred || Object.keys(preferred).length === 0) {
       return true;
     }
-    const weight = getTypeWeight(APPLICATION_LWS_CID, preferred);
+    const { weight } = this.getDescriptionType(preferred);
     if (weight <= 0) {
       return false;
     }
-    const explicit = APPLICATION_LWS_CID in preferred;
+    const explicit = DESCRIPTION_TYPES.some((type): boolean => type in preferred);
     if (!explicit && !this.wildcardDescribes) {
       return false;
     }
     // Only describe if no other explicitly requested type is preferred
     return Object.entries(preferred).every(([ type, value ]): boolean =>
-      type === APPLICATION_LWS_CID || type.includes('*') || value <= weight);
+      DESCRIPTION_TYPES.includes(type) || type.includes('*') || value <= weight);
+  }
+
+  /**
+   * Returns the best media type of the storage description for the given preferences, and its weight.
+   */
+  private getDescriptionType(preferred: ValuePreferences = {}): { type: string; weight: number } {
+    const weight = getTypeWeight(APPLICATION_CID, preferred);
+    const legacyWeight = preferred[APPLICATION_LWS_CID] ?? 0;
+    return legacyWeight > weight ?
+        { type: APPLICATION_LWS_CID, weight: legacyWeight } :
+        { type: APPLICATION_CID, weight };
   }
 
   private async isStorage(target: ResourceIdentifier): Promise<boolean> {

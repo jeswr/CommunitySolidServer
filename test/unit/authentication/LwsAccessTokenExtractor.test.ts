@@ -180,6 +180,14 @@ describe('An LwsAccessTokenExtractor', (): void => {
         storage: { path: storage },
       });
 
+      // Tokens for the service itself are not limited to a storage
+      await expect(extractor.handle(createRequest(await issuer.issue(subject, client, serviceTarget.path))))
+        .resolves.toEqual({
+          agent: { webId: subject },
+          client: { clientId: client },
+          issuer: { url: 'https://storage.example/' },
+        });
+
       // The audience needs to be a storage, not a resource in a storage
       const message = `The LWS access token is not intended for the storage containing ${serviceTarget.path}.`;
       await expectInvalid(createRequest(await issuer.issue(subject, client, `${storage}foo`)), message);

@@ -74,7 +74,8 @@
             "verifier": { "@id": "urn:solid-server:default:SubjectTokenVerifier" },
             "storageStrategy": { "@id": "urn:solid-server:default:StorageLocationStrategy" },
             "resourceSet": { "@id": "urn:solid-server:default:CachedResourceSet" },
-            "tokenPath": ".well-known/lws/token"
+            "tokenPath": ".well-known/lws/token",
+            "servicePaths": [ ".notifications/lws/" ]
           }
         },
         {

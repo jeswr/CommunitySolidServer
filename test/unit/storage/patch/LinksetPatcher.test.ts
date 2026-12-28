@@ -10,7 +10,7 @@ import { ConflictHttpError } from '../../../../src/util/errors/ConflictHttpError
 import { InternalServerError } from '../../../../src/util/errors/InternalServerError';
 import { UnprocessableEntityHttpError } from '../../../../src/util/errors/UnprocessableEntityHttpError';
 import { SingleRootIdentifierStrategy } from '../../../../src/util/identifiers/SingleRootIdentifierStrategy';
-import { DC, LDP, RDF } from '../../../../src/util/Vocabularies';
+import { DC, LDP, LWS, RDF } from '../../../../src/util/Vocabularies';
 import { SimpleSuffixStrategy } from '../../../util/SimpleSuffixStrategy';
 import { arrayifyStream } from '../../../../src/util/StreamUtil';
 
@@ -33,7 +33,13 @@ describe('A LinksetPatcher', (): void => {
   let patcher: LinksetPatcher;
 
   beforeEach(async(): Promise<void> => {
-    patch = getPatch({ linkset: [{ anchor: subject, type: [{ href: 'http://example.com/New' }]}]});
+    patch = getPatch({ linkset: [{
+      anchor: subject,
+      linkset: [{ href: identifier.path }],
+      describedby: [{ href: identifier.path }],
+      up: [{ href: 'http://test.com/' }],
+      type: [{ href: LWS.DataResource }, { href: 'http://example.com/New' }],
+    }]});
     representation = new BasicRepresentation(original, identifier, 'internal/quads');
     patcher = new LinksetPatcher(metadataStrategy, mapper);
   });
@@ -119,12 +125,38 @@ describe('A LinksetPatcher', (): void => {
         .rejects.toThrow('Moving resources by changing their up link is not supported.');
     });
 
-    it('accepts patches that keep the up link.', async(): Promise<void> => {
+    it('rejects patches that change, add, or remove the read-only links.', async(): Promise<void> => {
+      for (const operation of [
+        { op: 'replace', path: '/linkset/0/describedby', value: [{ href: 'http://example.com/other' }]},
+        { op: 'add', path: '/linkset/0/linkset/-', value: { href: 'http://example.com/other' }},
+        { op: 'remove', path: '/linkset/0/linkset' },
+        { op: 'add', path: '/linkset/0/https:~1~1www.w3.org~1ns~1lws#storage', value: [{ href: 'http://example.com/' }]},
+      ]) {
+        patch = getPatch([ operation ], 'application/json-patch+json');
+        representation = new BasicRepresentation(original, identifier, 'internal/quads');
+        await expect(patcher.handle({ identifier, patch, representation }))
+          .rejects.toThrow('link of a linkset can not be modified.');
+      }
+    });
+
+    it('rejects patches that remove the LWS type.', async(): Promise<void> => {
+      patch = getPatch([{ op: 'remove', path: '/linkset/0/type' }], 'application/json-patch+json');
+      await expect(patcher.handle({ identifier, patch, representation }))
+        .rejects.toThrow(`The type link to ${LWS.DataResource} can not be removed.`);
+
+      const container = { path: 'http://test.com/foo/.meta' };
+      patch = getPatch([{ op: 'remove', path: '/linkset/0/type' }], 'application/json-patch+json');
+      representation = new BasicRepresentation([], container, 'internal/quads');
+      await expect(patcher.handle({ identifier: container, patch, representation }))
+        .rejects.toThrow(`The type link to ${LWS.Container} can not be removed.`);
+    });
+
+    it('rejects links with other relation types that are managed by the server.', async(): Promise<void> => {
       patch = getPatch([
-        { op: 'test', path: '/linkset/0/up', value: [{ href: 'http://test.com/' }]},
-        { op: 'add', path: '/linkset/0/up/-', value: { href: 'http://test.com/' }},
+        { op: 'add', path: '/linkset/0/acl', value: [{ href: 'http://example.com/acl' }]},
       ], 'application/json-patch+json');
-      await expect(patcher.handle({ identifier, patch, representation })).resolves.toBeDefined();
+      await expect(patcher.handle({ identifier, patch, representation }))
+        .rejects.toThrow('Links with relation type acl are managed by the server.');
     });
 
     it('rejects patches resulting in an invalid linkset.', async(): Promise<void> => {

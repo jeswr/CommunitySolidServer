@@ -3,9 +3,18 @@ import { DataFactory as DF } from 'n3';
 import type { StorageLocationStrategy } from '../../../../src/server/description/StorageLocationStrategy';
 import { LinksetMapper } from '../../../../src/storage/conversion/LinksetMapper';
 import { SingleRootIdentifierStrategy } from '../../../../src/util/identifiers/SingleRootIdentifierStrategy';
+import type { Link } from '../../../../src/util/LinksetUtil';
 import { IANA_RELATION_NAMESPACE } from '../../../../src/util/LinksetUtil';
 import { DC, IANA, LDP, LWS, PIM, RDF, SOLID_META } from '../../../../src/util/Vocabularies';
 import { SimpleSuffixStrategy } from '../../../util/SimpleSuffixStrategy';
+
+function readOnlyLinks(anchor: string, storage?: string): Link[] {
+  const links = [
+    { anchor, rel: 'linkset', href: `${anchor}.meta` },
+    { anchor, rel: 'describedby', href: `${anchor}.meta` },
+  ];
+  return storage ? [ ...links, { anchor, rel: LWS.storage, href: storage }] : links;
+}
 
 describe('A LinksetMapper', (): void => {
   const root = 'http://test.com/';
@@ -35,10 +44,12 @@ describe('A LinksetMapper', (): void => {
         DF.quad(DF.namedNode(subject.path), DC.terms.modified, DF.literal('2024-01-01T00:00:00Z')),
         DF.quad(DF.namedNode(subject.path), DF.namedNode('urn:npm:solid:community-server:meta:x'), DF.namedNode(root)),
         DF.quad(DF.namedNode('http://test.com/other'), RDF.terms.type, LDP.terms.Resource),
+        DF.quad(DF.namedNode(subject.path), LDP.terms.contains, DF.namedNode(`${subject.path}/child`)),
       ];
       await expect(mapper.toLinks(linkset, quads)).resolves.toEqual([
         { anchor: subject.path, rel: 'type', href: LDP.Resource },
         { anchor: subject.path, rel: 'http://example.com/rel', href: 'http://example.com/a' },
+        ...readOnlyLinks(subject.path, root),
         { anchor: subject.path, rel: 'up', href: 'http://test.com/foo/' },
         { anchor: subject.path, rel: 'type', href: LWS.DataResource },
       ]);
@@ -46,15 +57,16 @@ describe('A LinksetMapper', (): void => {
 
     it('does not add a parent link for the root container.', async(): Promise<void> => {
       await expect(mapper.toLinks({ path: `${root}.meta` }, [])).resolves.toEqual([
+        ...readOnlyLinks(root, root),
         { anchor: root, rel: 'type', href: LWS.Container },
       ]);
-      expect(storageStrategy.getStorageIdentifier).toHaveBeenCalledTimes(0);
     });
 
     it('does not add a parent link for storage roots.', async(): Promise<void> => {
       const pod = 'http://test.com/pod/';
       storageStrategy.getStorageIdentifier.mockResolvedValueOnce({ path: pod });
       await expect(mapper.toLinks({ path: `${pod}.meta` }, [])).resolves.toEqual([
+        ...readOnlyLinks(pod, pod),
         { anchor: pod, rel: 'type', href: LWS.Container },
       ]);
     });
@@ -62,6 +74,7 @@ describe('A LinksetMapper', (): void => {
     it('adds a parent link if the storage can not be determined.', async(): Promise<void> => {
       storageStrategy.getStorageIdentifier.mockRejectedValueOnce(new Error('bad data'));
       await expect(mapper.toLinks(linkset, [])).resolves.toEqual([
+        ...readOnlyLinks(subject.path),
         { anchor: subject.path, rel: 'up', href: 'http://test.com/foo/' },
         { anchor: subject.path, rel: 'type', href: LWS.DataResource },
       ]);
@@ -70,6 +83,7 @@ describe('A LinksetMapper', (): void => {
     it('only uses the identifier strategy if there is no storage strategy.', async(): Promise<void> => {
       mapper = new LinksetMapper(metadataStrategy, identifierStrategy);
       await expect(mapper.toLinks({ path: 'http://test.com/pod/.meta' }, [])).resolves.toEqual([
+        ...readOnlyLinks('http://test.com/pod/'),
         { anchor: 'http://test.com/pod/', rel: 'up', href: root },
         { anchor: 'http://test.com/pod/', rel: 'type', href: LWS.Container },
       ]);
@@ -100,6 +114,7 @@ describe('A LinksetMapper', (): void => {
         { anchor: subject.path, rel: 'item', href: `${subject.path}/new` },
         { anchor: subject.path, rel: 'type', href: 'http://example.com/New' },
         { anchor: subject.path, rel: 'describedby', href: 'http://example.com/new' },
+        { anchor: subject.path, rel: 'license', href: 'http://example.com/new' },
       ];
       expect(mapper.toQuads(linkset, links, original)).toEqualRdfQuadArray([
         original[0],
@@ -112,7 +127,7 @@ describe('A LinksetMapper', (): void => {
         original[7],
         original[10],
         DF.quad(s, RDF.terms.type, DF.namedNode('http://example.com/New')),
-        DF.quad(s, DF.namedNode(`${IANA_RELATION_NAMESPACE}describedby`), DF.namedNode('http://example.com/new')),
+        DF.quad(s, DF.namedNode(`${IANA_RELATION_NAMESPACE}license`), DF.namedNode('http://example.com/new')),
       ]);
     });
   });

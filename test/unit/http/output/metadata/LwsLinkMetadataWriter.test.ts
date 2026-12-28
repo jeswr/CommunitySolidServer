@@ -1,3 +1,4 @@
+import { DataFactory } from 'n3';
 import { createResponse } from 'node-mocks-http';
 import type { AuxiliaryStrategy } from '../../../../../src/http/auxiliary/AuxiliaryStrategy';
 import { LwsLinkMetadataWriter } from '../../../../../src/http/output/metadata/LwsLinkMetadataWriter';
@@ -8,7 +9,8 @@ import type { HttpResponse } from '../../../../../src/server/HttpResponse';
 import { PAGINATION_RELATIONS } from '../../../../../src/storage/conversion/ContainerToLwsJsonConverter';
 import { NotFoundHttpError } from '../../../../../src/util/errors/NotFoundHttpError';
 import type { IdentifierStrategy } from '../../../../../src/util/identifiers/IdentifierStrategy';
-import { LDP, LWS, RDF, SOLID_ERROR, SOLID_HTTP } from '../../../../../src/util/Vocabularies';
+import { IANA_RELATION_NAMESPACE } from '../../../../../src/util/LinksetUtil';
+import { LDP, LWS, RDF, SOLID_ERROR, SOLID_HTTP, SOLID_META } from '../../../../../src/util/Vocabularies';
 
 function resourceMetadata(path: string): RepresentationMetadata {
   return new RepresentationMetadata({ path }, { [RDF.type]: LDP.terms.Resource });
@@ -162,9 +164,44 @@ describe('A LwsLinkMetadataWriter', (): void => {
   });
 
   it('only adds the storage link for the storage description.', async(): Promise<void> => {
-    const metadata = new RepresentationMetadata({ path: 'http://example.com/' }, 'application/lws+cid');
+    const metadata = new RepresentationMetadata({ path: 'http://example.com/' }, 'application/cid');
     await expect(writer.handle({ response, metadata })).resolves.toBeUndefined();
     expect(links()).toEqual([ `<http://example.com/>; rel="${LWS.storage}"` ]);
+
+    response = createResponse() as HttpResponse;
+    metadata.contentType = 'application/lws+cid';
+    await expect(writer.handle({ response, metadata })).resolves.toBeUndefined();
+    expect(links()).toEqual([ `<http://example.com/>; rel="${LWS.storage}"` ]);
+  });
+
+  describe('with links added by clients', (): void => {
+    const license = DataFactory.namedNode(`${IANA_RELATION_NAMESPACE}license`);
+
+    it('adds those links.', async(): Promise<void> => {
+      const metadata = resourceMetadata('http://example.com/foo');
+      metadata.add(license, DataFactory.namedNode('http://example.com/license'));
+      metadata.add(DataFactory.namedNode('http://example.com/rel'), DataFactory.namedNode('http://example.com/a'));
+      // None of these are links of a client
+      metadata.add(license, 'not a link');
+      metadata.add(license, DataFactory.namedNode('http://example.com/response'), SOLID_META.terms.ResponseMetadata);
+      metadata.add(LDP.terms.inbox, DataFactory.namedNode('http://example.com/inbox/'));
+      metadata.add(LDP.terms.contains, DataFactory.namedNode('http://example.com/foo/child'));
+      metadata.addQuad('http://example.com/other', license, DataFactory.namedNode('http://example.com/other'));
+      await expect(writer.handle({ response, metadata })).resolves.toBeUndefined();
+      expect(links().slice(4)).toEqual([
+        '<http://example.com/license>; rel="license"',
+        '<http://example.com/a>; rel="http://example.com/rel"',
+      ]);
+    });
+
+    it('limits the length of the headers.', async(): Promise<void> => {
+      writer = new LwsLinkMetadataWriter(storageStrategy, identifierStrategy, auxiliaryStrategy, linksetStrategy, 60);
+      const metadata = resourceMetadata('http://example.com/foo');
+      metadata.add(license, DataFactory.namedNode('http://example.com/license1'));
+      metadata.add(license, DataFactory.namedNode('http://example.com/license2'));
+      await expect(writer.handle({ response, metadata })).resolves.toBeUndefined();
+      expect(links()).toHaveLength(5);
+    });
   });
 
   it('adds pagination links for paginated container listings.', async(): Promise<void> => {
