@@ -1,47 +1,18 @@
 {
- "finished": "2026-12-28T17:52Z",
- "css": "86288bed54fe648ec03962ee2fc769f7124d0f88",
+ "finished": "2026-12-28T18:27Z",
+ "css": "ef1dc27ca8c820094f0d8b8831634c5f552afbed",
  "touchstone": "3fe0f29c6fbc3471ea25cde81eda24e96a708548",
- "label": "Drafts of 18 December, first pass",
+ "label": "Drafts of 18 December, second pass",
  "counts": {
   "tests": 291,
-  "passed": 178,
-  "failed": 4,
+  "passed": 182,
+  "failed": 0,
   "cantTell": 0,
   "inapplicable": 109,
-  "mustFailures": 1,
-  "conformant": false
+  "mustFailures": 0,
+  "conformant": true
  },
- "problems": [
-  {
-   "id": "core/data_resources#error-problem-details-401",
-   "level": "SHOULD",
-   "outcome": "failed",
-   "reason": "",
-   "detail": "core/data_resources#error-problem-details-401 - failed [SHOULD] (905 ms)\n  step 'and the 401 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7c24c2eb/error-problem-details-401/ -> 401\n    response body: [\n]\n"
-  },
-  {
-   "id": "core/data_resources#error-problem-details-403",
-   "level": "SHOULD",
-   "outcome": "failed",
-   "reason": "",
-   "detail": "core/data_resources#error-problem-details-403 - failed [SHOULD] (803 ms)\n  step 'and the 403 is problem details':\n    FAILED Content-Type\n      expected: application/problem+json\n      actual:   application/ld+json\n    exchange: GET http://router:8080/targets/css/touchstone/runs/touchstone-run-7c24c2eb/error-problem-details-403/ -> 403\n    response body: [\n]\n"
-  },
-  {
-   "id": "auth/oidc/manifest#authn-oidc-audience-excludes-client",
-   "level": "MUST",
-   "outcome": "failed",
-   "reason": "",
-   "detail": "auth/oidc/manifest#authn-oidc-audience-excludes-client - failed [MUST] (411 ms)\n  step 'exchange the defective credential':\n    FAILED status code\n      expected: 400\n      actual:   200\n    exchange: POST http://router:8080/targets/css/.well-known/lws/token -> 200\n    response body: {\"access_token\":\"[REDACTED]\",\"issued_token_type\":\"urn:ietf:params:oauth:token-type:access_token\",\"token_type\":\"Bearer\",\"expires_in\":300}"
-  },
-  {
-   "id": "notifications/webhook/manifest#webhook-subscription-deactivated",
-   "level": "MAY",
-   "outcome": "failed",
-   "reason": "",
-   "detail": "notifications/webhook/manifest#webhook-subscription-deactivated - failed [MAY] (62436 ms)\n  step 'the subscription comes to be gone or inactive (attempt 21)':\n    FAILED body\n      expected: matches /\"active\"\\s*:\\s*false|\"status\"\\s*:\\s*(404|410)/\n      actual:   [\n]\n\n    exchange: GET http://router:8080/targets/css/.notifications/lws/0daf16c7-c209-40a3-bf90-aac883a408d4 -> 404\n    response body: [\n]\n"
-  }
- ],
+ "problems": [],
  "tests": {
   "passed": [
    "core/discovery#discovery-get-links-storageDescription",
@@ -96,6 +67,8 @@
    "core/data_resources#error-problem-details-412",
    "core/data_resources#error-problem-details-415",
    "core/data_resources#error-problem-details-416",
+   "core/data_resources#error-problem-details-401",
+   "core/data_resources#error-problem-details-403",
    "core/conditional_requests#conditional-get-304",
    "core/conditional_requests#conditional-get-container-304",
    "core/conditional_requests#conditional-get-stale-validator-200",
@@ -186,6 +159,7 @@
    "auth/oidc/manifest#authn-oidc-untrusted-issuer",
    "auth/oidc/manifest#authn-oidc-missing-azp",
    "auth/oidc/manifest#authn-oidc-document-id-mismatch",
+   "auth/oidc/manifest#authn-oidc-audience-excludes-client",
    "auth/cid/manifest#authn-cid-valid-credential",
    "auth/cid/manifest#authn-cid-unknown-kid",
    "auth/cid/manifest#authn-cid-bad-signature",
@@ -220,6 +194,7 @@
    "notifications/webhook/manifest#webhook-signing-key-published",
    "notifications/webhook/manifest#webhook-signature-verifies",
    "notifications/webhook/manifest#webhook-delivery-retried",
+   "notifications/webhook/manifest#webhook-subscription-deactivated",
    "access/manifest#access-grant-endpoint-is-container",
    "access/manifest#access-service-conforms-to"
   ],
@@ -333,12 +308,6 @@
    "access/odrl/manifest#access-grant-refinement-format",
    "access/odrl/manifest#access-grant-refinement-type",
    "access/odrl/manifest#access-grant-constraint-client"
-  ],
-  "failed": [
-   "core/data_resources#error-problem-details-401",
-   "core/data_resources#error-problem-details-403",
-   "auth/oidc/manifest#authn-oidc-audience-excludes-client",
-   "notifications/webhook/manifest#webhook-subscription-deactivated"
   ]
  }
 }
