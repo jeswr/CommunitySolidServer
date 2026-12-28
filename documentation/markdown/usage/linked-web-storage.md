@@ -2,7 +2,9 @@
 
 The server can be configured to serve the [Linked Web Storage](https://w3c.github.io/lws-protocol/lws10-core/) (LWS)
 protocol, a W3C draft that builds on the ideas of the Solid Protocol.
-The implementation follows the LWS editor's draft of 28 September 2026.
+The implementation follows the LWS drafts of 18 December 2026,
+except for access requests and grants, which still follow the drafts of October 2026.
+Clients of earlier drafts can keep using the `application/lws+json` and `application/lws+cid` media types.
 As LWS is still a draft, the behaviour described here may change along with the specification.
 
 ## Configurations
@@ -30,7 +32,7 @@ Every pod is an LWS storage. In the dual configurations, Solid and LWS clients c
 The URI of a storage is the URI of the root container of the pod.
 Every response contains a `Link` header with relation `https://www.w3.org/ns/lws#storage` pointing to the storage.
 
-A `GET` request to the storage URI with an `Accept` header that prefers `application/lws+cid`,
+A `GET` request to the storage URI with an `Accept` header that prefers `application/cid`,
 or without an `Accept` header, returns the storage description.
 Other requests return the root container.
 In the LWS-only configurations, a request that only accepts `*/*` also receives the storage description;
@@ -39,14 +41,17 @@ The storage description is public, so clients can discover the services of a sto
 
 ## Containers and resources
 
-Containers are represented as `application/lws+json`.
-In the LWS-only configurations, `application/ld+json` and `application/json` return the same document.
-In the dual configurations, `application/ld+json` keeps returning the LDP representation that Solid clients expect,
-so LWS clients need to request `application/lws+json` or `application/json`.
-In both, a container can be requested in the LWS profile by adding `profile="https://www.w3.org/ns/lws/v1"`
-to `application/ld+json`, `text/turtle`, `application/n-triples`, `application/trig`, or `application/n-quads`.
-The response then encodes the same RDF as the `application/lws+json` document,
+Containers are represented in the LWS profile:
+`application/ld+json; profile="https://www.w3.org/ns/lws/v1"`.
+In the LWS-only configurations, `application/ld+json` without that profile and `application/json`
+return the same document.
+In the dual configurations, `application/ld+json` without the profile keeps returning the LDP representation
+that Solid clients expect.
+In both, the profile can also be requested for `text/turtle`, `application/n-triples`, `application/trig`,
+and `application/n-quads`.
+The response then encodes the same RDF as the JSON-LD document,
 and its `Content-Type` contains the same `profile` parameter.
+The `representations` of a contained data resource describe the representation as it is stored.
 
 Containers can be created with a `POST` or `PUT` request
 that has a `Link: <https://www.w3.org/ns/lws#Container>; rel="type"` header,
@@ -65,10 +70,16 @@ This is the same resource as the [description resource](metadata.md) of the reso
 which can be requested as `application/linkset+json`,
 and modified with a JSON Patch or JSON Merge Patch request on that linkset.
 JSON Patch paths refer to positions in the linkset as it is returned by a `GET` request.
-Server-managed links, such as `up` and the containment triples, can not be modified,
-so resources can not be moved by changing their `up` link:
-a patch that changes it is rejected with a 409 response, and the storage description has no `MoveResource` capability.
-Leaving server-managed links out of a patched linkset has no effect.
+Every linkset has exactly one `linkset`, `describedby`, and `https://www.w3.org/ns/lws#storage` link.
+A patch that changes, adds, or removes one of those links, the `up` link, or the LWS type of the resource
+is rejected with a 409 response. This includes a JSON Merge Patch that leaves them out.
+As the `up` link can not be changed, resources can not be moved,
+and the storage description has no `MoveResource` capability.
+
+All links in a linkset are also `Link` headers of the resource,
+up to a total length of 8192 characters for the links added by clients.
+`Link` headers of a `POST` request are added to the linkset of the new resource.
+A `PUT` request only replaces the content of a resource and never changes its linkset.
 
 ## Authorization
 
@@ -77,12 +88,13 @@ Its metadata can be found at `/.well-known/lws-configuration`.
 A `401` response contains a `WWW-Authenticate` header with a `resource_metadata` parameter
 pointing to the [protected resource metadata](https://www.rfc-editor.org/rfc/rfc9728) of the requested resource,
 which is served under `/.well-known/oauth-protected-resource`.
-For clients of earlier drafts, the challenge also has an `as_uri` parameter pointing to the authorization server,
-and a `realm` parameter with the storage URI.
+The `realm` parameter identifies the storage of the requested resource, which is the audience of its access tokens.
+Services that are not part of a storage, such as the subscription endpoint for notifications, are their own realm.
+For clients of earlier drafts, the challenge also has an `as_uri` parameter pointing to the authorization server.
 
 Clients obtain an access token by exchanging an authentication credential at the token endpoint
 using [OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693),
-with the storage URI as `resource` parameter.
+with the URI of the requested resource as `resource` parameter.
 The following authentication suites are supported:
 
 * Self-signed `did:key` credentials (`urn:ietf:params:oauth:token-type:jwt`).
@@ -98,8 +110,9 @@ The `client_id` of an access token is the client identifier of the credential.
 Client identifiers that are not URIs, such as those of dynamically registered OpenID Connect clients,
 are put in the fragment of the issuer URI, for example `https://idp.example/#abc123`.
 
-A regular ID token only has the client as audience,
-so anyone who obtains it, such as a malicious authorization server the client was sent to, can exchange it.
+The audience of an ID token has to include the client.
+A regular ID token has no other audience, so anyone who obtains it,
+such as a malicious authorization server the client was sent to, can exchange it.
 The server therefore checks who presents a token where it can:
 
 * An ID token with a `cnf` claim is only exchanged if the token request has a valid
@@ -136,7 +149,8 @@ The deletion is not atomic: if a resource can not be deleted, the resources dele
 ## Errors
 
 Errors are described with [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`),
-unless the client prefers a media type the error can be converted to, such as HTML or Turtle.
+unless the client prefers another media type the error can be converted to, such as HTML.
+In the dual configurations, errors can also be requested in RDF media types such as Turtle.
 
 ## Access requests and grants
 

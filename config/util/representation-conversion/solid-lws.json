@@ -52,6 +52,13 @@
         { "@id": "urn:solid-server:default:DefaultUiConverter" },
         { "@id": "urn:solid-server:default:RepresentationConverter" }
       ]
+    },
+
+    {
+      "comment": "Converts errors. Solid clients can request errors in RDF, so this supports the same types as other conversions.",
+      "@id": "urn:solid-server:default:ErrorConverter",
+      "@type": "StatusWaterfallHandler",
+      "handlers": [{ "@id": "urn:solid-server:default:UiEnabledConverter" }]
     }
   ]
 }

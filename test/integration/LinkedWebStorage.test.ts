@@ -344,6 +344,15 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
     expect(response.headers.get('content-type')).toBe(protocolArgs.dual ? 'text/turtle' : 'application/cid');
   });
 
+  it('describes errors for requests that ask for the LWS profile.', async(): Promise<void> => {
+    const accept = 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"';
+    const response = await fetch(container, { headers: { accept }});
+    expect(response.status).toBe(401);
+    // Solid clients can also request errors as RDF
+    expect(response.headers.get('content-type'))
+      .toBe(protocolArgs.dual ? 'application/ld+json' : 'application/problem+json');
+  });
+
   it('modifies linksets with JSON Merge Patch.', async(): Promise<void> => {
     const head = await fetch(resource, { method: 'HEAD', headers: { authorization: `Bearer ${aliceToken}` }});
     const linkset = /<([^>]+)>; rel="linkset"/u.exec(head.headers.get('link')!)![1];

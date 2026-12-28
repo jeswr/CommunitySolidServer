@@ -52,7 +52,8 @@ describe('An OidcSubjectTokenVerifier', (): void => {
   let verifier: OidcSubjectTokenVerifier;
 
   async function sign(payload: Record<string, unknown>, iat?: number): Promise<string> {
-    return new SignJWT(payload)
+    // The client is always part of the audience of an ID token
+    return new SignJWT({ aud: payload.azp, ...payload })
       .setProtectedHeader({ alg: 'ES256' })
       .setIssuedAt(iat)
       .setExpirationTime('5m')
@@ -131,6 +132,17 @@ describe('An OidcSubjectTokenVerifier', (): void => {
       await expect(verifier.handle({ token, tokenType: TOKEN_TYPE_ID_TOKEN, audience })).rejects.toThrow(message);
     });
 
+    it('requires the client to be part of the audience.', async(): Promise<void> => {
+      for (const aud of [ audience, [ audience, 'solid' ]]) {
+        const token = await sign({ sub: subject, iss: issuer, aud, azp: client });
+        await expect(verifier.handle({ token, tokenType: TOKEN_TYPE_ID_TOKEN, audience }))
+          .rejects.toThrow(`Invalid credential: the audience does not include ${client}.`);
+      }
+      const token = await sign({ sub: subject, iss: issuer, aud: undefined, azp: client });
+      await expect(verifier.handle({ token, tokenType: TOKEN_TYPE_ID_TOKEN, audience }))
+        .rejects.toThrow('Invalid credential');
+    });
+
     it('requires HTTP(S) sub and iss claims.', async(): Promise<void> => {
       const message = 'The sub and iss claims of an ID token need to be HTTP(S) URIs.';
       let token = await sign({ sub: 'alice', iss: issuer, azp: client });
@@ -140,10 +152,7 @@ describe('An OidcSubjectTokenVerifier', (): void => {
     });
 
     it('uses the webid claim of Solid-OIDC ID tokens as subject.', async(): Promise<void> => {
-      let token = await sign({ sub: 'alice', webid: subject, iss: issuer, aud: 'solid', azp: client });
-      await expect(verifier.handle({ token, tokenType: TOKEN_TYPE_ID_TOKEN, audience }))
-        .rejects.toThrow('Invalid credential: the audience does not include');
-      verifier = new OidcSubjectTokenVerifier({ converter, additionalAudiences: [ 'solid' ]});
+      let token = await sign({ sub: 'alice', webid: subject, iss: issuer, aud: [ client, 'solid' ], azp: client });
       await expect(verifier.handle({ token, tokenType: TOKEN_TYPE_ID_TOKEN, audience }))
         .resolves.toEqual({ subject, issuer, client });
 

@@ -30,7 +30,7 @@
                 "comment": "Converts an Error object into a representation for an HTTP response.",
                 "@id": "urn:solid-server:default:ConvertingErrorHandler",
                 "@type": "ConvertingErrorHandler",
-                "converter": { "@id": "urn:solid-server:default:UiEnabledConverter" },
+                "converter": { "@id": "urn:solid-server:default:ErrorConverter" },
                 "preferenceParser": { "@id": "urn:solid-server:default:PreferenceParser" },
                 "showStackTrace": { "@id": "urn:solid-server:default:variable:showStackTrace" }
               },

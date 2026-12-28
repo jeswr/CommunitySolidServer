@@ -32,12 +32,6 @@ export interface OidcSubjectTokenVerifierArgs {
    */
   trustedIssuers?: string[];
   /**
-   * Additional audience values that are accepted in ID tokens,
-   * next to the identifier of the authorization server.
-   * Solid-OIDC ID tokens, for example, have the `solid` audience.
-   */
-  additionalAudiences?: string[];
-  /**
    * Whether a `solid:oidcIssuer` triple in the subject document is accepted
    * as an alternative to an `lws:OpenIdProvider` service.
    * This allows agents with a Solid WebID to use their existing identity provider.
@@ -94,7 +88,6 @@ export class OidcSubjectTokenVerifier extends SubjectTokenVerifier {
 
   private readonly converter: RepresentationConverter;
   private readonly trustedIssuers: Set<string>;
-  private readonly additionalAudiences: string[];
   private readonly acceptSolidOidcIssuer: boolean;
   private readonly requireRestrictedTokens: boolean;
   private readonly clockTolerance: number;
@@ -104,7 +97,6 @@ export class OidcSubjectTokenVerifier extends SubjectTokenVerifier {
     super();
     this.converter = args.converter;
     this.trustedIssuers = new Set((args.trustedIssuers ?? []).map(trimTrailingSlashes));
-    this.additionalAudiences = args.additionalAudiences ?? [];
     this.acceptSolidOidcIssuer = args.acceptSolidOidcIssuer ?? true;
     this.requireRestrictedTokens = args.requireRestrictedTokens ?? false;
     this.clockTolerance = args.clockTolerance ?? 60;
@@ -140,10 +132,11 @@ export class OidcSubjectTokenVerifier extends SubjectTokenVerifier {
     }
 
     const payload = await verifyJwtCredential(token, await this.getKeySet(iss), {
-      // "The aud claim SHOULD include the client identifier and any additional target audience
-      // such as an authorization server." Regular ID tokens, which only have the client as audience, are accepted.
-      audiences: [ audience, azp, ...this.additionalAudiences ],
-      requiredClaims: [ 'sub', 'iss' ],
+      // "The aud claim MUST include the client identifier and any additional target audience
+      // such as an authorization server." The authorization server itself is not required,
+      // as most identity providers can not add it.
+      audiences: [ azp ],
+      requiredClaims: [ 'sub', 'iss', 'aud' ],
       clockTolerance: this.clockTolerance,
     });
     this.verifyRestriction(payload, audience, proofKeyThumbprint);

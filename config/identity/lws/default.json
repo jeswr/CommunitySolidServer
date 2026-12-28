@@ -39,7 +39,6 @@
           "@type": "OidcSubjectTokenVerifier",
           "converter": { "@id": "urn:solid-server:default:RepresentationConverter" },
           "trustedIssuers": [{ "@id": "urn:solid-server:default:variable:baseUrl" }],
-          "additionalAudiences": [ "solid" ],
           "acceptSolidOidcIssuer": true
         }
       ]

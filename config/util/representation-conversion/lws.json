@@ -35,6 +35,7 @@
             { "@id": "urn:solid-server:default:ContainerToTemplateConverter" },
             { "@id": "urn:solid-server:default:ErrorToProblemJsonConverter" },
             { "@id": "urn:solid-server:default:ErrorToJsonConverter" },
+            { "@id": "urn:solid-server:default:ErrorToQuadConverter" },
             { "@id": "urn:solid-server:default:ErrorToTemplateConverter" },
             { "@id": "urn:solid-server:default:MarkdownToHtmlConverter" },
             { "@id": "urn:solid-server:default:FormToJsonConverter" }
@@ -50,6 +51,24 @@
       "handlers": [
         { "@id": "urn:solid-server:default:DefaultUiConverter" },
         { "@id": "urn:solid-server:default:RepresentationConverter" }
+      ]
+    },
+
+    {
+      "comment": "Converts errors. RDF is not supported, so clients that request it, such as those asking for a container in the LWS profile, receive problem details.",
+      "@id": "urn:solid-server:default:ErrorConverter",
+      "@type": "StatusWaterfallHandler",
+      "handlers": [
+        { "@id": "urn:solid-server:default:DefaultUiConverter" },
+        {
+          "@type": "ChainedConverter",
+          "converters": [
+            { "@id": "urn:solid-server:default:ErrorToProblemJsonConverter" },
+            { "@id": "urn:solid-server:default:ErrorToJsonConverter" },
+            { "@id": "urn:solid-server:default:ErrorToTemplateConverter" },
+            { "@id": "urn:solid-server:default:MarkdownToHtmlConverter" }
+          ]
+        }
       ]
     }
   ]
