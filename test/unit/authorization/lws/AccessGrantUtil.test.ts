@@ -1,57 +1,22 @@
-import type {
-  AccessConstraint,
-  AccessPolicy,
-  ConstraintContext,
-} from '../../../../src/authorization/lws/AccessGrantUtil';
 import {
-  areConstraintsSatisfied,
-  hasType,
-  isAbsoluteUri,
-  isConstraintSatisfied,
+  LWS_ACCESS_PROFILE,
   LWS_CONTEXT_URI,
+  parseAccessDocument,
   PUBLIC_ASSIGNEE,
-  toArray,
-  validateAccessDocument,
 } from '../../../../src/authorization/lws/AccessGrantUtil';
+import { LWS_ODRL_CONTEXT_URI, LWS_ODRL_PROFILE } from '../../../../src/authorization/lws/OdrlAccessProfileUtil';
 import { BadRequestHttpError } from '../../../../src/util/errors/BadRequestHttpError';
 import { FOAF, LWS } from '../../../../src/util/Vocabularies';
 
 describe('AccessGrantUtil', (): void => {
-  describe('#toArray', (): void => {
-    it('converts values to arrays.', async(): Promise<void> => {
-      expect(toArray(undefined)).toEqual([]);
-      expect(toArray('a')).toEqual([ 'a' ]);
-      expect(toArray([ 'a', 'b' ])).toEqual([ 'a', 'b' ]);
-    });
-  });
-
-  describe('#hasType', (): void => {
-    it('accepts terms and LWS URIs.', async(): Promise<void> => {
-      expect(hasType('Container', 'Container')).toBe(true);
-      expect(hasType(LWS.Container, 'Container')).toBe(true);
-      expect(hasType([ 'Other', 'Container' ], 'Container')).toBe(true);
-      expect(hasType('DataResource', 'Container')).toBe(false);
-      expect(hasType(undefined, 'Container')).toBe(false);
-    });
-  });
-
-  describe('#isAbsoluteUri', (): void => {
-    it('accepts absolute URIs only.', async(): Promise<void> => {
-      expect(isAbsoluteUri('http://example.com/')).toBe(true);
-      expect(isAbsoluteUri('urn:uuid:123')).toBe(true);
-      expect(isAbsoluteUri('/relative')).toBe(false);
-      expect(isAbsoluteUri('http://example.com/ space')).toBe(false);
-      expect(isAbsoluteUri(5)).toBe(false);
-    });
-  });
-
   it('uses foaf:Agent as public assignee.', async(): Promise<void> => {
     expect(PUBLIC_ASSIGNEE).toBe(FOAF.Agent);
   });
 
-  describe('#validateAccessDocument', (): void => {
+  describe('#parseAccessDocument', (): void => {
     const storage = 'http://example.com/alice/';
     let policy: Record<string, any>;
+    let odrlPolicy: Record<string, any>;
     let document: Record<string, any>;
 
     beforeEach(async(): Promise<void> => {
@@ -66,6 +31,17 @@ describe('AccessGrantUtil', (): void => {
           { leftOperand: 'dateTime', operator: 'lt', rightOperand: '2030-01-01T00:00:00Z' },
         ],
       };
+      odrlPolicy = {
+        type: [ 'Agreement' ],
+        uid: 'urn:uuid:policy',
+        profile: LWS_ODRL_PROFILE,
+        permission: [{
+          action: [ 'read' ],
+          assigner: 'http://example.com/alice/profile#me',
+          assignee: 'http://example.com/bob/profile#me',
+          target: `${storage}foo`,
+        }],
+      };
       document = {
         '@context': [ LWS_CONTEXT_URI ],
         type: 'AccessGrant',
@@ -78,7 +54,7 @@ describe('AccessGrantUtil', (): void => {
     function expectInvalid(message: string): void {
       let error: unknown;
       try {
-        validateAccessDocument(document, 'AccessGrant', storage);
+        parseAccessDocument(document, 'AccessGrant', storage);
       } catch (err: unknown) {
         error = err;
       }
@@ -86,8 +62,15 @@ describe('AccessGrantUtil', (): void => {
       expect((error as Error).message).toBe(`Invalid access document: ${message}`);
     }
 
-    it('returns valid documents.', async(): Promise<void> => {
-      expect(validateAccessDocument(document, 'AccessGrant', storage)).toBe(document);
+    it('returns the document and the access it describes.', async(): Promise<void> => {
+      const result = parseAccessDocument(document, 'AccessGrant', storage);
+      expect(result.document).toBe(document);
+      expect(result.rules).toEqual([{
+        actions: policy.action,
+        assignee: policy.assignee,
+        targets: [{ path: `${storage}foo/`, recursive: false, type: 'Container', refinements: []}],
+        constraints: policy.constraint,
+      }]);
     });
 
     it('accepts minimal documents with LWS URIs as types.', async(): Promise<void> => {
@@ -101,13 +84,16 @@ describe('AccessGrantUtil', (): void => {
           assignee: FOAF.Agent,
         }],
       };
-      expect(validateAccessDocument(document, 'AccessRequest', storage)).toBe(document);
+      const result = parseAccessDocument(document, 'AccessRequest', storage);
+      expect(result.document).toBe(document);
+      expect(result.rules).toEqual([{ actions: [ 'read' ], assignee: FOAF.Agent, targets: [], constraints: []}]);
     });
 
     it('accepts all target types.', async(): Promise<void> => {
       for (const type of [ 'DataResource', 'StorageResource', LWS.Container ]) {
         policy.target.type = type;
-        expect(validateAccessDocument(document, 'AccessGrant', storage)).toBe(document);
+        const { rules } = parseAccessDocument(document, 'AccessGrant', storage);
+        expect(rules[0].targets[0].type).toBe(type.replace(LWS.namespace, ''));
       }
     });
 
@@ -148,9 +134,40 @@ describe('AccessGrantUtil', (): void => {
       expectInvalid('access needs to contain objects.');
     });
 
-    it('rejects policies with the wrong type.', async(): Promise<void> => {
+    it('interprets all other policies with the ODRL profile.', async(): Promise<void> => {
+      document['@context'] = [ LWS_CONTEXT_URI, LWS_ODRL_CONTEXT_URI, { term: 'http://example.com/term' }];
       policy.type = 'Policy';
-      expectInvalid('an access policy needs the type AccessPolicy.');
+      expectInvalid('a policy needs the type Agreement.');
+      policy.type = [ 'AccessPolicy' ];
+      policy.profile = LWS_ODRL_PROFILE;
+      expectInvalid('a policy needs the type Agreement.');
+
+      document.access = [ odrlPolicy, policy ];
+      policy.profile = LWS_ACCESS_PROFILE;
+      expect(parseAccessDocument(document, 'AccessGrant', storage).rules).toEqual([
+        {
+          actions: [ 'read' ],
+          assignee: 'http://example.com/bob/profile#me',
+          targets: [{ path: `${storage}foo`, recursive: false, refinements: []}],
+          constraints: [],
+        },
+        expect.objectContaining({ actions: policy.action }),
+      ]);
+    });
+
+    it('requires different ODRL policies in requests.', async(): Promise<void> => {
+      document['@context'] = [ LWS_CONTEXT_URI, LWS_ODRL_CONTEXT_URI ];
+      document.type = 'AccessRequest';
+      document.access = [ odrlPolicy ];
+      expect((): unknown => parseAccessDocument(document, 'AccessRequest', storage))
+        .toThrow('a policy needs the type Request.');
+      odrlPolicy.type = 'Request';
+      expect(parseAccessDocument(document, 'AccessRequest', storage).rules).toHaveLength(1);
+    });
+
+    it('requires the ODRL context for ODRL policies.', async(): Promise<void> => {
+      document.access = [ odrlPolicy ];
+      expectInvalid(`the @context needs to include ${LWS_ODRL_CONTEXT_URI}.`);
     });
 
     it('rejects policies with invalid actions.', async(): Promise<void> => {
@@ -201,12 +218,12 @@ describe('AccessGrantUtil', (): void => {
       expectInvalid('a constraint needs to be an object.');
 
       policy.constraint = [{ leftOperand: 'spatial', operator: 'eq', rightOperand: 'x' }];
-      expectInvalid('unsupported constraint left operand spatial.');
+      expectInvalid('unsupported constraint left operand "spatial".');
       policy.constraint = [{ operator: 'eq', rightOperand: 'x' }];
       expectInvalid('unsupported constraint left operand undefined.');
 
       policy.constraint = [{ leftOperand: 'client', operator: 'hasPart', rightOperand: 'x' }];
-      expectInvalid('unsupported constraint operator hasPart.');
+      expectInvalid('unsupported constraint operator "hasPart".');
       policy.constraint = [{ leftOperand: 'client', operator: 5, rightOperand: 'x' }];
       expectInvalid('unsupported constraint operator 5.');
 
@@ -231,106 +248,6 @@ describe('AccessGrantUtil', (): void => {
       expectInvalid(message);
       policy.constraint = [{ leftOperand: 'dateTime', operator: 'gt', rightOperand: 5 }];
       expectInvalid(message);
-    });
-  });
-
-  describe('#isConstraintSatisfied', (): void => {
-    let context: ConstraintContext;
-
-    beforeEach(async(): Promise<void> => {
-      context = {
-        client: 'http://client.example/',
-        now: new Date('2025-01-01T00:00:00Z'),
-        getFormat: jest.fn().mockResolvedValue('text/turtle'),
-        getTypes: jest.fn().mockResolvedValue([ LWS.DataResource, 'http://example.com/Type' ]),
-      };
-    });
-
-    async function check(leftOperand: string, operator: string, rightOperand: unknown): Promise<boolean> {
-      return isConstraintSatisfied({ leftOperand, operator, rightOperand }, context);
-    }
-
-    it('compares the client.', async(): Promise<void> => {
-      await expect(check('client', 'eq', 'http://client.example/')).resolves.toBe(true);
-      await expect(check('client', 'eq', 'http://other.example/')).resolves.toBe(false);
-      await expect(check('client', 'neq', 'http://other.example/')).resolves.toBe(true);
-      await expect(check('client', 'neq', 'http://client.example/')).resolves.toBe(false);
-      await expect(check('client', 'isAnyOf', [ 'a', 'http://client.example/' ])).resolves.toBe(true);
-      await expect(check('client', 'isNoneOf', [ 'a', 'http://client.example/' ])).resolves.toBe(false);
-      await expect(check('client', 'lt', 'http://client.example/')).resolves.toBe(false);
-    });
-
-    it('treats a missing client as no value.', async(): Promise<void> => {
-      delete context.client;
-      await expect(check('client', 'eq', 'http://client.example/')).resolves.toBe(false);
-      await expect(check('client', 'neq', 'http://client.example/')).resolves.toBe(true);
-    });
-
-    it('compares the format.', async(): Promise<void> => {
-      await expect(check('format', 'eq', 'text/turtle')).resolves.toBe(true);
-      await expect(check('format', 'isNoneOf', [ 'text/turtle' ])).resolves.toBe(false);
-      jest.mocked(context.getFormat).mockResolvedValue(undefined);
-      await expect(check('format', 'eq', 'text/turtle')).resolves.toBe(false);
-      await expect(check('format', 'isNoneOf', [ 'text/turtle' ])).resolves.toBe(true);
-    });
-
-    it('compares the types.', async(): Promise<void> => {
-      await expect(check('type', 'isAnyOf', [ 'http://example.com/Type' ])).resolves.toBe(true);
-      await expect(check('type', 'eq', LWS.Container)).resolves.toBe(false);
-      await expect(check('type', 'isNoneOf', [ LWS.Container ])).resolves.toBe(true);
-    });
-
-    it('compares the time.', async(): Promise<void> => {
-      const before = '2024-01-01T00:00:00Z';
-      const now = '2025-01-01T00:00:00Z';
-      const after = '2026-01-01T00:00:00Z';
-      await expect(check('dateTime', 'lt', after)).resolves.toBe(true);
-      await expect(check('dateTime', 'lt', now)).resolves.toBe(false);
-      await expect(check('dateTime', 'lteq', now)).resolves.toBe(true);
-      await expect(check('dateTime', 'lteq', before)).resolves.toBe(false);
-      await expect(check('dateTime', 'gt', before)).resolves.toBe(true);
-      await expect(check('dateTime', 'gt', now)).resolves.toBe(false);
-      await expect(check('dateTime', 'gteq', now)).resolves.toBe(true);
-      await expect(check('dateTime', 'gteq', after)).resolves.toBe(false);
-      await expect(check('dateTime', 'eq', now)).resolves.toBe(true);
-      await expect(check('dateTime', 'eq', after)).resolves.toBe(false);
-      await expect(check('dateTime', 'neq', after)).resolves.toBe(true);
-      await expect(check('dateTime', 'neq', now)).resolves.toBe(false);
-    });
-
-    it('always accepts purpose constraints.', async(): Promise<void> => {
-      await expect(check('purpose', 'eq', 'http://example.com/purpose')).resolves.toBe(true);
-    });
-
-    it('rejects unknown left operands.', async(): Promise<void> => {
-      await expect(check('spatial', 'eq', 'x')).resolves.toBe(false);
-    });
-  });
-
-  describe('#areConstraintsSatisfied', (): void => {
-    const context: ConstraintContext = {
-      client: 'http://client.example/',
-      now: new Date(),
-      getFormat: jest.fn(),
-      getTypes: jest.fn(),
-    };
-    const accept: AccessConstraint = { leftOperand: 'purpose', operator: 'eq', rightOperand: 'x' };
-    const reject: AccessConstraint = { leftOperand: 'client', operator: 'neq', rightOperand: 'http://client.example/' };
-    let policy: AccessPolicy;
-
-    beforeEach(async(): Promise<void> => {
-      policy = { type: 'AccessPolicy', action: [ 'read' ], assignee: FOAF.Agent };
-    });
-
-    it('accepts policies without constraints.', async(): Promise<void> => {
-      await expect(areConstraintsSatisfied(policy, context)).resolves.toBe(true);
-    });
-
-    it('requires all constraints to be satisfied.', async(): Promise<void> => {
-      policy.constraint = [ accept, accept ];
-      await expect(areConstraintsSatisfied(policy, context)).resolves.toBe(true);
-      policy.constraint = [ accept, reject ];
-      await expect(areConstraintsSatisfied(policy, context)).resolves.toBe(false);
     });
   });
 });

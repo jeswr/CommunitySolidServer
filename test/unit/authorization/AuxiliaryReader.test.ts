@@ -60,6 +60,12 @@ describe('An AuxiliaryReader', (): void => {
     expect(mock.requestedModes).not.toEqual(requestedModes);
   });
 
+  it('passes the operation to the source.', async(): Promise<void> => {
+    const operation: any = { method: 'POST' };
+    await reader.handle({ credentials, requestedModes: new IdentifierSetMultiMap(), operation });
+    expect(source.handleSafe.mock.calls[0][0].operation).toBe(operation);
+  });
+
   it('applies an empty PermissionSet if no permissions were found for the subject.', async(): Promise<void> => {
     source.handleSafe.mockResolvedValueOnce(new IdentifierMap());
     const requestedModes: AccessMap = new IdentifierSetMultiMap<string>([

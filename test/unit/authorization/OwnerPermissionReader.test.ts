@@ -68,6 +68,12 @@ describe('An OwnerPermissionReader', (): void => {
     expect(source.handle).toHaveBeenLastCalledWith({ credentials, requestedModes });
   });
 
+  it('passes the operation to the source.', async(): Promise<void> => {
+    const operation: any = { method: 'POST' };
+    await reader.handle({ credentials, requestedModes, operation });
+    expect(source.handle.mock.calls[0][0].operation).toBe(operation);
+  });
+
   it('always returns control permission for owned resources.', async(): Promise<void> => {
     const identifier2 = { path: `${podBaseUrl}foo` };
     requestedModes.add(identifier2, ACL.Control);

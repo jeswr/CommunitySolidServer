@@ -84,6 +84,9 @@ describe('An AccessGrantIndex', (): void => {
     expect(grants).toHaveLength(2);
     expect(grants[0].id).toBe(grant1);
     expect(grants[0].grant).toEqual(JSON.parse(resources[grant1]));
+    expect(grants[0].rules).toEqual([
+      { actions: [ 'read' ], assignee: 'http://example.com/bob/profile#me', targets: [], constraints: []},
+    ]);
     expect(grants[1].id).toBe(grant2);
     expect(store.getRepresentation).toHaveBeenCalledWith({ path: container }, { type: { [INTERNAL_QUADS]: 1 }});
     expect(logger.warn).toHaveBeenCalledTimes(1);

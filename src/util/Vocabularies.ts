@@ -101,6 +101,13 @@ export const NOTIFY = createVocabulary(
   'StreamingHTTPChannel2023',
 );
 
+export const ODRL = createVocabulary(
+  'http://www.w3.org/ns/odrl/2/',
+  'Agreement',
+  'AssetCollection',
+  'Request',
+);
+
 export const OIDC = createVocabulary(
   'http://www.w3.org/ns/solid/oidc#',
   'redirect_uris',

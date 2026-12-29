@@ -1,12 +1,14 @@
 import { LWS_ACCESS_PROFILE } from '../../authorization/lws/AccessGrantUtil';
+import { LWS_ODRL_PROFILE } from '../../authorization/lws/OdrlAccessProfileUtil';
 import { joinUrl } from '../../util/PathUtil';
 import type { LwsStorageDescriberInput } from './LwsStorageDescriber';
 import { LwsStorageDescriber } from './LwsStorageDescriber';
 
 /**
  * Adds the access request and access grant services to an LWS storage description,
- * as described in LWS, §Access Requests and Grants.
- * Both endpoints are containers in the storage and support the LWS Access Profile.
+ * as described in LWS Access Requests and Grants, §Discovery.
+ * Both endpoints are containers in the storage.
+ * They support the LWS ODRL Access Profile, and the LWS Access Profile of earlier drafts.
  */
 export class AccessServiceDescriber extends LwsStorageDescriber {
   private readonly grantPath: string;
@@ -27,11 +29,11 @@ export class AccessServiceDescriber extends LwsStorageDescriber {
     description.service.push({
       type: 'AccessRequestService',
       serviceEndpoint: joinUrl(storage.path, this.requestPath),
-      conformsTo: [ LWS_ACCESS_PROFILE ],
+      conformsTo: [ LWS_ODRL_PROFILE, LWS_ACCESS_PROFILE ],
     }, {
       type: 'AccessGrantService',
       serviceEndpoint: joinUrl(storage.path, this.grantPath),
-      conformsTo: [ LWS_ACCESS_PROFILE ],
+      conformsTo: [ LWS_ODRL_PROFILE, LWS_ACCESS_PROFILE ],
     });
   }
 }

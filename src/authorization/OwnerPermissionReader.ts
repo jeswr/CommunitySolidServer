@@ -49,7 +49,7 @@ export class OwnerPermissionReader extends PermissionReader {
     }
     let result: MultiPermissionMap;
     if (updatedRequest.size > 0) {
-      result = await this.reader.handle({ requestedModes: updatedRequest, credentials: input.credentials });
+      result = await this.reader.handle({ ...input, requestedModes: updatedRequest });
     } else {
       result = new IdentifierMap();
     }

@@ -82,6 +82,30 @@ interface Delivery {
 }
 
 /**
+ * Performs a request with the given access token.
+ */
+async function send(method: string, url: string, token: string, contentType?: string, body?: string, link?: string):
+Promise<Response> {
+  return fetch(url, {
+    method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...contentType && { 'content-type': contentType },
+      ...link && { link },
+    },
+    body,
+  });
+}
+
+/**
+ * Creates the target of an ODRL permission for the resources in a container that have the given type.
+ */
+function createTypeTarget(source: string, type: string): Record<string, unknown> {
+  const refinement = [{ leftOperand: 'type', operator: 'eq', rightOperand: { id: type }}];
+  return { type: 'AssetCollection', source, refinement };
+}
+
+/**
  * Starts a server that stores all POST requests it receives.
  */
 async function startInbox(deliveries: Delivery[]): Promise<Server> {
@@ -507,7 +531,11 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
     const response = await fetch(baseUrl, { headers: { accept: 'application/cid' }});
     const description = await response.json();
     expect(description.service).toEqual(expect.arrayContaining([
-      expect.objectContaining({ type: 'AccessGrantService', serviceEndpoint: `${baseUrl}.lws/grants/` }),
+      expect.objectContaining({
+        type: 'AccessGrantService',
+        serviceEndpoint: `${baseUrl}.lws/grants/`,
+        conformsTo: [ 'https://www.w3.org/TR/lws10-odrl-profile/', 'https://www.w3.org/ns/lws#AccessProfile' ],
+      }),
       expect.objectContaining({ type: 'AccessRequestService', serviceEndpoint: `${baseUrl}.lws/requests/` }),
       expect.objectContaining({ type: 'NotificationService', serviceEndpoint: `${baseUrl}.notifications/lws/` }),
     ]));
@@ -631,6 +659,161 @@ describe.each(combinations)('A %s server using %s', (protocol, authorization, pr
         body: JSON.stringify(request),
       });
       expect(response.status).toBe(405);
+    });
+  });
+
+  // Creates a resource as Alice
+  async function create(url: string, contentType: string, body: string, link?: string): Promise<string> {
+    const response = await send('POST', url, aliceToken, contentType, body, link);
+    expect(response.status).toBe(201);
+    return response.headers.get('location')!;
+  }
+
+  describe('with access grants in the ODRL profile', (): void => {
+    const grants = `${baseUrl}.lws/grants/`;
+    const requests = `${baseUrl}.lws/requests/`;
+    const mediaType = 'application/ld+json; profile="https://www.w3.org/ns/lws/v1"';
+    let box: string;
+    let text: string;
+    let nested: string;
+    let bobToken: string;
+
+    function createDocument(type: string, permission: Record<string, unknown>): Record<string, unknown> {
+      return {
+        '@context': [ 'https://www.w3.org/ns/lws/v1', 'https://www.w3.org/ns/lws/odrl/v1' ],
+        type: [ type ],
+        storage: baseUrl,
+        access: [{
+          type: [ type === 'AccessGrant' ? 'Agreement' : 'Request' ],
+          uid: 'urn:uuid:7b0a8f9e-8f0c-4b55-a5a5-3d6b2f6a5f0e',
+          profile: 'https://www.w3.org/TR/lws10-odrl-profile/',
+          permission: [{ assigner: alice.did, assignee: bob.did, ...permission }],
+        }],
+      };
+    }
+
+    async function withGrant(permission: Record<string, unknown>, test: () => Promise<void>): Promise<void> {
+      const grant = await create(grants, mediaType, JSON.stringify(createDocument('AccessGrant', permission)));
+      try {
+        await test();
+      } finally {
+        await expect(send('DELETE', grant, aliceToken)).resolves.toEqual(expect.objectContaining({ status: 204 }));
+      }
+    }
+
+    // Performs a request as Bob
+    async function status(method: string, url: string, contentType?: string, body?: string, link?: string):
+    Promise<number> {
+      return (await send(method, url, bobToken, contentType, body, link)).status;
+    }
+
+    beforeAll(async(): Promise<void> => {
+      bobToken = await getAccessToken(bob);
+      const containerLink = '<https://www.w3.org/ns/lws#Container>; rel="type"';
+      box = await create(container, 'text/turtle', '', containerLink);
+      text = await create(box, 'text/plain', 'in the box');
+      nested = await create(await create(box, 'text/turtle', '', containerLink), 'text/csv', 'deep,in,the,box');
+    });
+
+    it('returns grants in the same profile.', async(): Promise<void> => {
+      const document = createDocument('AccessGrant', { action: [ 'read' ], target: text });
+      const grant = await create(grants, mediaType, JSON.stringify(document));
+      const response = await fetch(grant, { headers: { authorization: `Bearer ${aliceToken}`, accept: mediaType }});
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe(mediaType);
+      await expect(response.json()).resolves.toEqual(document);
+      expect((await send('DELETE', grant, aliceToken)).status).toBe(204);
+    });
+
+    it('grants access to a single container.', async(): Promise<void> => {
+      await withGrant({ action: [ 'read', 'modify' ], target: box }, async(): Promise<void> => {
+        await expect(status('GET', box)).resolves.toBe(200);
+        await expect(status('GET', text)).resolves.toBe(403);
+        await expect(status('POST', box, 'text/plain', 'new')).resolves.toBe(403);
+      });
+      await expect(status('GET', box)).resolves.toBe(403);
+    });
+
+    it('grants access to everything in a container.', async(): Promise<void> => {
+      await withGrant(
+        { action: [ 'read' ], target: { type: 'AssetCollection', source: box }},
+        async(): Promise<void> => {
+          await expect(status('GET', box)).resolves.toBe(200);
+          await expect(status('GET', text)).resolves.toBe(200);
+          await expect(status('GET', nested)).resolves.toBe(200);
+          await expect(status('GET', container)).resolves.toBe(403);
+          await expect(status('PUT', text, 'text/plain', 'changed')).resolves.toBe(403);
+        },
+      );
+    });
+
+    it('does not extend grants on the entire storage to the grants themselves.', async(): Promise<void> => {
+      const target = { type: 'AssetCollection', source: baseUrl };
+      await withGrant({ action: [ 'read', 'modify', 'create', 'delete' ], target }, async(): Promise<void> => {
+        await expect(status('GET', text)).resolves.toBe(200);
+        await expect(status('GET', grants)).resolves.toBe(403);
+        const body = JSON.stringify(createDocument('AccessGrant', { action: [ 'read' ], target: baseUrl }));
+        await expect(status('POST', grants, mediaType, body)).resolves.toBe(403);
+      });
+    });
+
+    it('evaluates refinements, also on new resources.', async(): Promise<void> => {
+      const refinement = [{ leftOperand: 'format', operator: 'eq', rightOperand: 'text/plain' }];
+      const target = { type: 'AssetCollection', source: box, refinement };
+      await withGrant({ action: [ 'read', 'create' ], target }, async(): Promise<void> => {
+        await expect(status('GET', text)).resolves.toBe(200);
+        await expect(status('GET', nested)).resolves.toBe(403);
+        await expect(status('GET', box)).resolves.toBe(403);
+        await expect(status('POST', box, 'text/plain', 'new')).resolves.toBe(201);
+        await expect(status('POST', box, 'text/csv', 'new')).resolves.toBe(403);
+        await expect(status('PUT', `${box}new.txt`, 'text/plain', 'new')).resolves.toBe(201);
+        await expect(status('PUT', `${box}new.csv`, 'text/csv', 'new')).resolves.toBe(403);
+      });
+    });
+
+    it('evaluates refinements on the types of resources.', async(): Promise<void> => {
+      const patch = [{ op: 'add', path: '/linkset/0/type/-', value: { href: 'http://example.com/Type' }}];
+      const response = await send(
+        'PATCH',
+        `${nested}.meta`,
+        aliceToken,
+        'application/json-patch+json',
+        JSON.stringify(patch),
+      );
+      expect(response.status).toBe(204);
+
+      await withGrant(
+        { action: [ 'read' ], target: createTypeTarget(box, 'http://example.com/Type') },
+        async(): Promise<void> => {
+          await expect(status('GET', nested)).resolves.toBe(200);
+          await expect(status('GET', text)).resolves.toBe(403);
+        },
+      );
+      await withGrant(
+        { action: [ 'create' ], target: createTypeTarget(box, 'https://www.w3.org/ns/lws#Container') },
+        async(): Promise<void> => {
+          const link = '<https://www.w3.org/ns/lws#Container>; rel="type"';
+          await expect(status('POST', box, 'text/turtle', '', link)).resolves.toBe(201);
+          await expect(status('POST', box, 'text/plain', 'new')).resolves.toBe(403);
+        },
+      );
+    });
+
+    it('rejects grants that do not follow the profile.', async(): Promise<void> => {
+      const document = createDocument('AccessGrant', { action: [ 'read' ], target: 42 });
+      const response = await send('POST', grants, aliceToken, mediaType, JSON.stringify(document));
+      expect(response.status).toBe(400);
+    });
+
+    it('allows agents to read and cancel their own access requests.', async(): Promise<void> => {
+      const document = createDocument('AccessRequest', { action: [ 'read' ], target: text });
+      const response = await send('POST', requests, bobToken, mediaType, JSON.stringify(document));
+      expect(response.status).toBe(201);
+      const accessRequest = response.headers.get('location')!;
+      await expect(status('GET', accessRequest)).resolves.toBe(200);
+      await expect(status('GET', requests)).resolves.toBe(403);
+      await expect(status('DELETE', accessRequest)).resolves.toBe(204);
+      expect((await send('GET', accessRequest, aliceToken)).status).toBe(404);
     });
   });
 

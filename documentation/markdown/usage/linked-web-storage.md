@@ -2,9 +2,9 @@
 
 The server can be configured to serve the [Linked Web Storage](https://w3c.github.io/lws-protocol/lws10-core/) (LWS)
 protocol, a W3C draft that builds on the ideas of the Solid Protocol.
-The implementation follows the LWS drafts of 18 December 2026,
-except for access requests and grants, which still follow the drafts of October 2026.
-Clients of earlier drafts can keep using the `application/lws+json` and `application/lws+cid` media types.
+The implementation follows the LWS drafts of 18 December 2026.
+Clients of earlier drafts can keep using the `application/lws+json` and `application/lws+cid` media types,
+and access requests and grants in the LWS Access Profile.
 As LWS is still a draft, the behaviour described here may change along with the specification.
 
 ## Configurations
@@ -155,35 +155,52 @@ In the dual configurations, errors can also be requested in RDF media types such
 ## Access requests and grants
 
 Every storage has an access request container at `.lws/requests/`
-and an access grant container at `.lws/grants/`, relative to the storage URI.
-Both are advertised in the storage description with the `https://www.w3.org/ns/lws#AccessProfile` profile.
+and an access grant container at `.lws/grants/`, relative to the storage URI,
+as described in [LWS Access Requests and Grants](https://w3c.github.io/lws-protocol/lws10-access/).
+Both are advertised in the storage description with the profiles they support.
 The containers are created when the first request for a resource in the storage arrives.
 
 * Any authenticated agent can create an access request by posting it to the access request container.
+  The `assignee` of an access request can read it, and cancel it by deleting it.
 * Access grants are created by posting them to the access grant container.
   They grant access next to the WAC or ACP policies, so a grant can only add permissions.
   Deleting a grant revokes it.
 * The containers themselves are protected by the WAC or ACP policies of the storage,
-  so by default only the owner of the storage can read the requests and create grants.
+  so by default only the owner of the storage can list the requests and create grants.
   Make sure the policies of the `.lws/` container do not give other agents access to these containers.
 
-The posted documents are validated against the Access Profile of LWS,
+The posted documents are validated,
 and can not be modified afterwards: only `GET`, `HEAD`, and `DELETE` are allowed on them.
 
-The policies of a grant are interpreted as follows:
+The policies in a document need to use the
+[LWS ODRL Access Profile](https://w3c.github.io/lws-protocol/lws10-odrl-profile/).
+The permissions of a grant are interpreted as follows:
 
 * The `assignee` is compared with the WebID or other identifier of the agent.
   `http://xmlns.com/foaf/0.1/Agent` grants access to everyone, including unauthenticated agents.
-* A policy only applies to the resources listed in its `target`, so targets are not recursive.
-  The target `type` limits the resources to containers (`Container`), data resources (`DataResource`),
-  or both (`StorageResource`). A policy without a target does not grant anything.
-  Grants can not target the `.lws/` container or its contents.
-* The `read`, `modify`, and `delete` actions correspond to reading, modifying, and deleting the target.
-  The `create` action on a container allows creating resources directly in that container.
+* A `target` that is a URI only covers that resource, also if it is a container.
+  A target with the type `AssetCollection` covers its `source` container and everything in it,
+  as far as those resources satisfy all refinements.
+  `format` refinements are compared with the media type of a resource,
+  and `type` refinements with the types in its `Link` headers.
+  Agents that can modify the metadata of a resource can change those types,
+  so do not rely on `type` refinements for agents that have such access.
+* Grants never apply to the `.lws/` container and its contents,
+  also if they cover the entire storage, as agents could otherwise extend their own access.
+* The `read`, `modify`, and `delete` actions allow reading, modifying, and deleting existing resources.
+  The `create` action allows creating resources directly in the containers the target covers.
+  Refinements are then evaluated on the new resource, using the headers of the request.
+  As in the rest of the server, JSON Patch and JSON Merge Patch requests also require `read`,
+  and so does deleting a container.
 * All constraints need to be satisfied: `client` is compared with the client identifier of the request,
-  `format` with the media type of the resource, `type` with its types, and `dateTime` with the current time.
+  and `dateTime` with the current time.
   `purpose` constraints are always considered to be satisfied,
   as the server can not verify the purpose of a request.
+* Policies with a `prohibition` or `obligation`, and permissions with a `duty`, are rejected,
+  as ignoring those would grant more than intended.
+
+Policies in the LWS Access Profile of earlier drafts, which have the type `AccessPolicy`, are still supported.
+Their targets are never recursive, and their `format` and `type` constraints are evaluated on the target.
 
 When a grant with an `inbox` is created, a notification is sent to that inbox.
 The grants are cached in memory, so this feature does not work on a server with multiple worker threads.

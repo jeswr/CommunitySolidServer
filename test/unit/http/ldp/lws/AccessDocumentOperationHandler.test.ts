@@ -207,6 +207,29 @@ describe('An AccessDocumentOperationHandler', (): void => {
     expect(source.handle).toHaveBeenCalledTimes(0);
   });
 
+  it('supports the ODRL profile.', async(): Promise<void> => {
+    const permission = {
+      action: [ 'read' ],
+      assigner: 'http://example.org/alice',
+      assignee: 'http://example.org/bob',
+      target: [ `${storage.path}foo`, { type: 'AssetCollection', source: storage.path }],
+    };
+    document['@context'] = [ 'https://www.w3.org/ns/lws/v1', 'https://www.w3.org/ns/lws/odrl/v1' ];
+    document.access = [{
+      type: [ 'Agreement' ],
+      uid: 'urn:uuid:policy',
+      profile: 'https://www.w3.org/TR/lws10-odrl-profile/',
+      permission: [ permission ],
+    }];
+    post(grants, JSON.stringify(document), 'application/ld+json');
+    await expect(handler.handle({ operation })).resolves.toBe(result);
+    expect(sender.handleSafe).toHaveBeenCalledTimes(1);
+
+    permission.target.push({ type: 'AssetCollection', source: `${storage.path}.lws/` });
+    post(grants, JSON.stringify(document), 'application/ld+json');
+    await expect(handler.handle({ operation })).rejects.toThrow(`Access can not be granted to ${storage.path}.lws/.`);
+  });
+
   it('replaces the body so the source handler can still read it.', async(): Promise<void> => {
     const body = JSON.stringify(document);
     const { metadata } = operation.body;

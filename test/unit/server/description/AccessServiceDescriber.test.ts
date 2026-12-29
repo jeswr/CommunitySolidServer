@@ -3,7 +3,7 @@ import type { LwsStorageDescriberInput } from '../../../../src/server/descriptio
 
 describe('An AccessServiceDescriber', (): void => {
   const storage = { path: 'http://example.com/alice/' };
-  const profile = 'https://www.w3.org/ns/lws#AccessProfile';
+  const profiles = [ 'https://www.w3.org/TR/lws10-odrl-profile/', 'https://www.w3.org/ns/lws#AccessProfile' ];
   let description: LwsStorageDescriberInput['description'];
 
   beforeEach(async(): Promise<void> => {
@@ -18,12 +18,12 @@ describe('An AccessServiceDescriber', (): void => {
       {
         type: 'AccessRequestService',
         serviceEndpoint: 'http://example.com/alice/.lws/requests/',
-        conformsTo: [ profile ],
+        conformsTo: profiles,
       },
       {
         type: 'AccessGrantService',
         serviceEndpoint: 'http://example.com/alice/.lws/grants/',
-        conformsTo: [ profile ],
+        conformsTo: profiles,
       },
     ]);
   });

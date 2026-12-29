@@ -8,14 +8,16 @@ import { joinUrl } from '../../util/PathUtil';
 import { readableToQuads, readableToString } from '../../util/StreamUtil';
 import { LDP } from '../../util/Vocabularies';
 import type { AccessDocument } from './AccessGrantUtil';
-import { validateAccessDocument } from './AccessGrantUtil';
+import { parseAccessDocument } from './AccessGrantUtil';
+import type { AccessRule } from './AccessRuleUtil';
 
 /**
- * An access grant together with its identifier.
+ * An access grant together with its identifier and the access it grants.
  */
 export interface StoredAccessGrant {
   id: string;
   grant: AccessDocument;
+  rules: AccessRule[];
 }
 
 /**
@@ -87,8 +89,9 @@ export class AccessGrantIndex {
     for (const member of members) {
       try {
         const grantRepresentation = await this.store.getRepresentation({ path: member }, {});
-        const grant = JSON.parse(await readableToString(grantRepresentation.data)) as unknown;
-        grants.push({ id: member, grant: validateAccessDocument(grant, 'AccessGrant', storage.path) });
+        const json = JSON.parse(await readableToString(grantRepresentation.data)) as unknown;
+        const { document, rules } = parseAccessDocument(json, 'AccessGrant', storage.path);
+        grants.push({ id: member, grant: document, rules });
       } catch (error: unknown) {
         this.logger.warn(`Ignoring invalid access grant ${member}: ${createErrorMessage(error)}`);
       }

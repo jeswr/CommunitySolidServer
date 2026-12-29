@@ -63,6 +63,12 @@ describe('An AuthAuxiliaryReader', (): void => {
     expect(source.handleSafe.mock.calls[0][0].requestedModes).not.toEqual(requestedModes);
   });
 
+  it('passes the operation to the source.', async(): Promise<void> => {
+    const operation: any = { method: 'POST' };
+    await reader.handle({ credentials, requestedModes, operation });
+    expect(source.handleSafe.mock.calls[0][0].operation).toBe(operation);
+  });
+
   it('combines the modes with the subject resource if it is also being requested.', async(): Promise<void> => {
     requestedModes.set(acl1, PERMISSIONS.Read);
     requestedModes.set(subject1, PERMISSIONS.Modify);

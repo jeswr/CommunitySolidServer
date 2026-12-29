@@ -13,6 +13,8 @@ export * from './authentication/UnsecureWebIdExtractor';
 export * from './authorization/lws/AccessGrantIndex';
 export * from './authorization/lws/AccessGrantReader';
 export * from './authorization/lws/AccessGrantUtil';
+export * from './authorization/lws/AccessRuleUtil';
+export * from './authorization/lws/OdrlAccessProfileUtil';
 
 // Authorization/Permissions
 export * from './authorization/permissions/CreateModesExtractor';

@@ -23,7 +23,8 @@ export class AuxiliaryReader extends PermissionReader {
     this.auxiliaryStrategy = auxiliaryStrategy;
   }
 
-  public async handle({ requestedModes, credentials }: PermissionReaderInput): Promise<MultiPermissionMap> {
+  public async handle(input: PermissionReaderInput): Promise<MultiPermissionMap> {
+    const { requestedModes } = input;
     // Finds all the dependent auxiliary identifiers
     const auxiliaries = this.findAuxiliaries(requestedModes);
 
@@ -32,7 +33,7 @@ export class AuxiliaryReader extends PermissionReader {
       new IdentifierSetMultiMap(requestedModes),
       { add: auxiliaries.values(), remove: auxiliaries.keys() },
     );
-    const result = await this.reader.handleSafe({ requestedModes: updatedMap, credentials });
+    const result = await this.reader.handleSafe({ ...input, requestedModes: updatedMap });
 
     // Extracts the auxiliary permissions based on the subject permissions
     for (const [ identifier, [ subject ]] of auxiliaries) {

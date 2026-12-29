@@ -17,7 +17,8 @@
       "storageStrategy": { "@id": "urn:solid-server:default:StorageLocationStrategy" },
       "identifierStrategy": { "@id": "urn:solid-server:default:IdentifierStrategy" },
       "store": { "@id": "urn:solid-server:default:ResourceStore" },
-      "requestPath": ".lws/requests/"
+      "requestPath": ".lws/requests/",
+      "reservedPath": ".lws/"
     },
     {
       "comment": [

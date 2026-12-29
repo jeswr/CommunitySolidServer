@@ -2,8 +2,9 @@ import { getLoggerFor } from 'global-logger-factory';
 import type { StorageLocationStrategy } from '../../../server/description/StorageLocationStrategy';
 import type { LwsNotificationSender } from '../../../server/notifications/lws/LwsNotificationSender';
 import { createLwsActivity } from '../../../server/notifications/lws/LwsNotificationSender';
-import type { AccessDocument } from '../../../authorization/lws/AccessGrantUtil';
-import { validateAccessDocument } from '../../../authorization/lws/AccessGrantUtil';
+import type { AccessDocumentType } from '../../../authorization/lws/AccessGrantUtil';
+import { parseAccessDocument } from '../../../authorization/lws/AccessGrantUtil';
+import type { AccessRule, AccessRuleTarget } from '../../../authorization/lws/AccessRuleUtil';
 import {
   APPLICATION_JSON,
   APPLICATION_LD_JSON,
@@ -24,8 +25,6 @@ import type { OperationHandlerInput } from '../OperationHandler';
 import { OperationHandler } from '../OperationHandler';
 
 const JSON_TYPES = new Set([ APPLICATION_LWS_JSON, APPLICATION_JSON, APPLICATION_LD_JSON ]);
-
-type AccessDocumentType = 'AccessGrant' | 'AccessRequest';
 
 interface AccessContainerMatch {
   storage: ResourceIdentifier;
@@ -63,7 +62,7 @@ export interface AccessDocumentOperationHandlerArgs {
 }
 
 /**
- * Implements the access grant and access request endpoints of LWS, §Access Requests and Grants,
+ * Implements the access grant and access request endpoints of LWS Access Requests and Grants,
  * which are LWS containers in the storage.
  *
  * Validates the access grants and access requests that are posted to those containers,
@@ -124,8 +123,8 @@ export class AccessDocumentOperationHandler extends OperationHandler {
     } catch {
       throw new BadRequestHttpError('Invalid JSON.');
     }
-    const document = validateAccessDocument(json, match.type, match.storage.path);
-    this.validateTargets(document, match.storage);
+    const { document, rules } = parseAccessDocument(json, match.type, match.storage.path);
+    this.validateTargets(rules, match.storage);
     operation.body = new BasicRepresentation(text, operation.body.metadata);
 
     const result = await this.source.handle(input);
@@ -160,13 +159,11 @@ export class AccessDocumentOperationHandler extends OperationHandler {
   /**
    * Prevents access documents from granting access to the access containers themselves.
    */
-  private validateTargets(document: AccessDocument, storage: ResourceIdentifier): void {
+  private validateTargets(rules: AccessRule[], storage: ResourceIdentifier): void {
     const reserved = joinUrl(storage.path, this.reservedPath);
-    for (const policy of document.access) {
-      for (const target of policy.target?.value ?? []) {
-        if (target.startsWith(reserved)) {
-          throw new BadRequestHttpError(`Access can not be granted to ${target}.`);
-        }
+    for (const { path } of rules.flatMap((rule): AccessRuleTarget[] => rule.targets)) {
+      if (path.startsWith(reserved)) {
+        throw new BadRequestHttpError(`Access can not be granted to ${path}.`);
       }
     }
   }
