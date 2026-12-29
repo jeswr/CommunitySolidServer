@@ -30,7 +30,8 @@ export class AuthAuxiliaryReader extends PermissionReader {
     this.authStrategy = authStrategy;
   }
 
-  public async handle({ requestedModes, credentials }: PermissionReaderInput): Promise<MultiPermissionMap> {
+  public async handle(input: PermissionReaderInput): Promise<MultiPermissionMap> {
+    const { requestedModes } = input;
     // Finds all the ACL identifiers
     const authMap = new Map(this.findAuth(requestedModes));
 
@@ -39,7 +40,7 @@ export class AuthAuxiliaryReader extends PermissionReader {
       new IdentifierSetMultiMap(requestedModes),
       { add: authMap.values(), remove: authMap.keys() },
     );
-    const result = await this.reader.handleSafe({ requestedModes: updatedMap, credentials });
+    const result = await this.reader.handleSafe({ ...input, requestedModes: updatedMap });
 
     // Extracts the permissions based on the subject control permissions
     for (const [ identifier, [ subject ]] of authMap) {

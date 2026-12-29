@@ -72,6 +72,13 @@ describe('A PathBasedReader', (): void => {
     );
   });
 
+  it('passes the operation to the readers.', async(): Promise<void> => {
+    const operation: any = { method: 'POST' };
+    await reader.handle({ ...input, operation });
+    expect(readers[0].handle.mock.calls[0][0].operation).toBe(operation);
+    expect(readers[1].handle.mock.calls[0][0].operation).toBe(operation);
+  });
+
   it('calls the defaultReader for unmatched paths if there is one.', async(): Promise<void> => {
     const defaultReader: jest.Mocked<PermissionReader> = {
       handle: jest.fn(createHandle({ default: true })),

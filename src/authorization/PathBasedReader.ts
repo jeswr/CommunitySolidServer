@@ -33,14 +33,14 @@ export class PathBasedReader extends PermissionReader {
 
   public async canHandle(input: PermissionReaderInput): Promise<void> {
     for (const [ reader, readerModes ] of this.matchReaders(input.requestedModes)) {
-      await reader.canHandle({ credentials: input.credentials, requestedModes: readerModes });
+      await reader.canHandle({ ...input, requestedModes: readerModes });
     }
   }
 
   public async handle(input: PermissionReaderInput): Promise<MultiPermissionMap> {
     const results: MultiPermissionMap[] = [];
     for (const [ reader, readerModes ] of this.matchReaders(input.requestedModes)) {
-      results.push(await reader.handle({ credentials: input.credentials, requestedModes: readerModes }));
+      results.push(await reader.handle({ ...input, requestedModes: readerModes }));
     }
     return new IdentifierMap(concat(results));
   }

@@ -73,7 +73,7 @@ export class AuthorizingHttpHandler extends OperationHttpHandler {
       [ ...requestedModes.entrySets() ]
         .map(([ id, set ]): string => `{ ${id.path}: ${[ ...set ].join(',')} }`).join(',')
     }`);
-    const availablePermissions = await this.permissionReader.handleSafe({ credentials, requestedModes });
+    const availablePermissions = await this.permissionReader.handleSafe({ credentials, requestedModes, operation });
     this.logger.verbose(`Available permissions are ${
       [ ...availablePermissions.entries() ]
         .map(([ id, map ]): string => `{ ${id.path}: ${JSON.stringify(map)} }`).join(',')

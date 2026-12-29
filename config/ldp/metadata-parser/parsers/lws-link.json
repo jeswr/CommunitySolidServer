@@ -1,0 +1,11 @@
+{
+  "@context": "https://linkedsoftwaredependencies.org/bundles/npm/@solid/community-server/^8.0.0/components/context.jsonld",
+  "@graph": [
+    {
+      "comment": "Adds the Link headers of POST requests to the linkset of the new resource, and makes sure PUT requests do not change the linkset.",
+      "@id": "urn:solid-server:default:LwsLinkParser",
+      "@type": "LwsLinkParser",
+      "metadataStrategy": { "@id": "urn:solid-server:default:MetadataIdentifierStrategy" }
+    }
+  ]
+}

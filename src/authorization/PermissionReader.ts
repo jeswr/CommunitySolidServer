@@ -1,5 +1,6 @@
 import { AsyncHandler } from 'asynchronous-handlers';
 import type { Credentials } from '../authentication/Credentials';
+import type { Operation } from '../http/Operation';
 import type { AccessMap, MultiPermissionMap } from './permissions/Permissions';
 
 export interface PermissionReaderInput {
@@ -12,6 +13,11 @@ export interface PermissionReaderInput {
    * However, non-exhaustive information about other access modes and resources can still be returned.
    */
   requestedModes: AccessMap;
+  /**
+   * The operation the permissions are requested for, if there is one.
+   * This is needed for permissions that depend on the resource an operation would create.
+   */
+  operation?: Operation;
 }
 
 /**

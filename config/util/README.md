@@ -45,6 +45,12 @@ When a new content type needs to be supported, this can be done by adding a corr
 to the ChainedConverter list.
 
 * *default*: The default conversion setup which supports most RDF formats.
+* *lws*: Also supports the Linked Web Storage container representation (JSON-LD with the LWS profile),
+  which is returned for all `application/ld+json` and `application/json` requests on containers,
+  and the `application/linkset+json` representation of metadata resources.
+* *solid-lws*: Same as *lws*, but the LWS representation of containers is only used
+  when the LWS profile, or `application/json`, is explicitly requested.
+  Solid clients requesting `application/ld+json` without a profile keep receiving the LDP representation.
 
 ## Resource-locker
 
